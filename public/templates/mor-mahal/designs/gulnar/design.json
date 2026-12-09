@@ -1,0 +1,16 @@
+{
+  "key": "gulnar",
+  "name": "Gulnar",
+  "paper": "#f8efe4",
+  "ink": "#3b1119",
+  "ac": "#7c1d2b",
+  "gold": "#c39a52",
+  "env": "#6e1724",
+  "seal": "#a3263a",
+  "petal": "#e07a8c",
+  "fonts": {
+    "display": "Cormorant Garamond",
+    "script": "Pinyon Script",
+    "arabic": "Amiri"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "key": "zamurrad",
+  "name": "Zamurrad",
+  "paper": "#f1f3ea",
+  "ink": "#10301f",
+  "ac": "#145c3a",
+  "gold": "#c8a55a",
+  "env": "#0f4a2e",
+  "seal": "#8a1f2c",
+  "petal": "#f2d27a",
+  "fonts": {
+    "display": "Cormorant Garamond",
+    "script": "Pinyon Script",
+    "arabic": "Amiri"
+  }
+}

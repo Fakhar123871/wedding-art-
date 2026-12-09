@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" fill="none">
+  <defs>
+    <filter id="blur"><feGaussianBlur stdDeviation="26"/></filter>
+    <radialGradient id="r1"><stop offset="0" stop-color="#D8A79B" stop-opacity=".75"/><stop offset="1" stop-color="#D8A79B" stop-opacity="0"/></radialGradient>
+    <radialGradient id="r2"><stop offset="0" stop-color="#E7C9A8" stop-opacity=".7"/><stop offset="1" stop-color="#E7C9A8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="r3"><stop offset="0" stop-color="#A9B5A0" stop-opacity=".55"/><stop offset="1" stop-color="#A9B5A0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g filter="url(#blur)">
+    <circle cx="180" cy="160" r="150" fill="url(#r1)"/>
+    <circle cx="330" cy="200" r="140" fill="url(#r2)"/>
+    <circle cx="260" cy="350" r="150" fill="url(#r3)"/>
+    <circle cx="380" cy="380" r="100" fill="url(#r1)"/>
+  </g>
+  <g stroke="#B8945F" stroke-width="1" opacity=".55" fill="none">
+    <path d="M120 340c40-70 70-110 120-140M150 360c50-30 90-50 150-60"/>
+    <path d="M310 300c20-24 34-52 40-84"/>
+  </g>
+</svg>
