@@ -1,0 +1,16 @@
+{
+  "key": "champa",
+  "name": "Champa",
+  "paper": "#fdf6ea",
+  "ink": "#4a2a12",
+  "ac": "#a8521f",
+  "gold": "#b88a3e",
+  "env": "#e9cfa6",
+  "seal": "#8f3a18",
+  "petal": "#f4a259",
+  "fonts": {
+    "display": "Cormorant Garamond",
+    "script": "Pinyon Script",
+    "arabic": "Amiri"
+  }
+}

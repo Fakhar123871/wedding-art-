@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding Invitation</title>
+<meta name="claude:search" content="A digital wedding invitation shown as an ivory gatefold card tied with a gold bow. Tapping it lets two white doves untie the ribbon and fly away as the card opens into framed pages with the couple's names, a Quran verse, the families, a save-the-date calendar with the day circled in a heart, every function with directions, a countdown, replies and a closing dua. A top bar plays a song and a recorded message from the parents.">
+<meta name="theme-color" content="#f8f2e7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Cinzel:wght@500&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/invite.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<main class="stage">
+  <div class="inv paper" id="inv">
+    <div class="deck" id="deck" aria-label="Invitation"></div>
+
+    <div class="bar" id="bar">
+      <button class="msg" id="voiceBtn" type="button" aria-label="Play the message from the family">
+        <span class="ring">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="trk" cx="22" cy="22" r="20"/><circle class="prg" id="prg" cx="22" cy="22" r="20" pathLength="100"/></svg>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>
+        </span>
+        <span class="lbl" id="voiceLbl">A message from the family</span>
+      </button>
+      <button class="snd" id="songBtn" type="button" aria-pressed="true" aria-label="Music">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="off" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="cover" id="cover" role="button" tabindex="0" aria-label="Open the invitation">
+      <div class="pnl pl paper"></div>
+      <div class="pnl pr paper"></div>
+      <p class="k kick">Wedding invitation</p>
+      <p class="cnames" id="cnames"></p>
+      <div class="art" id="art"></div>
+      <button class="tap" id="tap" type="button"><span class="dot"></span><span class="tt">Tap to open your invitation</span></button>
+      <button class="skip" id="skip" type="button">Skip to the invitation</button>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</main>
+<input type="file" id="pick" accept="audio/*" hidden>
+
+<script src="data/invitation.js"></script>
+<script src="js/art.js"></script>
+<script src="js/invite.js"></script>
+</body>
+</html>

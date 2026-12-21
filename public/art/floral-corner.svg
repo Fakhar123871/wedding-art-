@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C8A96E"/>
+      <stop offset="1" stop-color="#9A7A45"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#g)" stroke-width="1.4" stroke-linecap="round">
+    <path d="M28 382C92 336 116 282 126 212c9-64 1-108-14-166"/>
+    <path d="M126 212c34-28 64-50 114-44"/>
+    <path d="M162 250c40-16 74-18 108-2"/>
+    <path d="M88 306c30-8 58-4 84 12"/>
+    <path d="M118 156c22-20 44-28 74-26"/>
+  </g>
+  <g fill="none" stroke="url(#g)" stroke-width="1.25">
+    <path d="M102 322c-28-8-46-28-50-52 25 2 45 18 50 52Z"/>
+    <path d="M136 268c-22-16-32-38-28-60 24 8 36 30 28 60Z"/>
+    <path d="M156 194c-6-28 4-50 22-64 12 22 8 46-22 64Z"/>
+    <path d="M184 134c-4-24 6-44 22-56 9 19 6 40-22 56Z"/>
+    <path d="M250 178c2-24 16-40 34-46 4 19-6 37-34 46Z"/>
+    <path d="M274 244c20-16 42-18 60-8-12 18-34 24-60 8Z"/>
+    <path d="M196 288c16-20 38-28 60-24-8 20-30 30-60 24Z"/>
+    <path d="M66 350c-22-2-38-14-45-31 20-1 35 9 45 31Z"/>
+  </g>
+  <g fill="url(#g)" opacity=".9">
+    <circle cx="132" cy="212" r="4.5"/>
+    <circle cx="247" cy="171" r="4"/>
+    <circle cx="271" cy="248" r="4"/>
+    <circle cx="196" cy="286" r="3.4"/>
+  </g>
+  <g stroke="url(#g)" stroke-width="1.1" opacity=".95">
+    <g transform="translate(136 208)">
+      <ellipse cx="0" cy="-9" rx="5" ry="9"/>
+      <ellipse cx="8.5" cy="-2.8" rx="5" ry="9" transform="rotate(72 8.5 -2.8)"/>
+      <ellipse cx="5.3" cy="7.3" rx="5" ry="9" transform="rotate(144 5.3 7.3)"/>
+      <ellipse cx="-5.3" cy="7.3" rx="5" ry="9" transform="rotate(216 -5.3 7.3)"/>
+      <ellipse cx="-8.5" cy="-2.8" rx="5" ry="9" transform="rotate(288 -8.5 -2.8)"/>
+      <circle cx="0" cy="0" r="2.2" fill="#C8A96E"/>
+    </g>
+    <g transform="translate(250 172) scale(.8)">
+      <ellipse cx="0" cy="-9" rx="5" ry="9"/>
+      <ellipse cx="8.5" cy="-2.8" rx="5" ry="9" transform="rotate(72 8.5 -2.8)"/>
+      <ellipse cx="5.3" cy="7.3" rx="5" ry="9" transform="rotate(144 5.3 7.3)"/>
+      <ellipse cx="-5.3" cy="7.3" rx="5" ry="9" transform="rotate(216 -5.3 7.3)"/>
+      <ellipse cx="-8.5" cy="-2.8" rx="5" ry="9" transform="rotate(288 -8.5 -2.8)"/>
+      <circle cx="0" cy="0" r="2.2" fill="#C8A96E"/>
+    </g>
+  </g>
+</svg>

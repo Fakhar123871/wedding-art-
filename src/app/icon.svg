@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#FBF7EE"/>
+  <rect x="6.5" y="6.5" width="51" height="51" fill="none" stroke="#B18142" stroke-width="1.2"/>
+  <text x="32" y="40" font-family="Georgia, serif" font-size="25" fill="#855C24" text-anchor="middle" letter-spacing="1">IA</text>
+  <circle cx="55" cy="9" r="2.2" fill="#B18142"/>
+</svg>

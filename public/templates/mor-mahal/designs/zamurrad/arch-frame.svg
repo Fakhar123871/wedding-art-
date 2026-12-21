@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><g id="flw"><g fill="#f2d27a" opacity=".9"><ellipse cx="0" cy="-7" rx="3.4" ry="7" transform="rotate(0)"/><ellipse cx="0" cy="-7" rx="3.4" ry="7" transform="rotate(60)"/><ellipse cx="0" cy="-7" rx="3.4" ry="7" transform="rotate(120)"/><ellipse cx="0" cy="-7" rx="3.4" ry="7" transform="rotate(180)"/><ellipse cx="0" cy="-7" rx="3.4" ry="7" transform="rotate(240)"/><ellipse cx="0" cy="-7" rx="3.4" ry="7" transform="rotate(300)"/></g><circle r="3" fill="#ffffff" fill-opacity=".4"/></g></defs><g transform="translate(34 34) scale(3.16 3.36)">
+  <path d="M14 552V188C14 128 66 104 108 86C140 72 152 48 160 14C168 48 180 72 212 86C254 104 306 128 306 188V552Z" fill="#f1f3ea" stroke="#c8a55a" stroke-width="2"/>
+  <path d="M26 540V194C26 140 76 116 116 98C146 84 156 62 160 36C164 62 174 84 204 98C244 116 294 140 294 194V540Z" fill="none" stroke="#c8a55a" stroke-width="1"/>
+  <use xlink:href="#flw" x="160" y="14"/><use xlink:href="#flw" x="34" y="530"/><use xlink:href="#flw" x="286" y="530"/>
+  <g fill="#c8a55a" opacity=".55"><circle cx="80" cy="528" r="1.6"/><circle cx="100" cy="528" r="1.6"/><circle cx="120" cy="528" r="1.6"/><circle cx="140" cy="528" r="1.6"/><circle cx="160" cy="528" r="1.6"/><circle cx="180" cy="528" r="1.6"/><circle cx="200" cy="528" r="1.6"/><circle cx="220" cy="528" r="1.6"/><circle cx="240" cy="528" r="1.6"/></g>
+</g>
+</svg>
