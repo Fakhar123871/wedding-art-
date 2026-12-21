@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Search, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import {
-  signatureCategories,
   signatureTemplates,
   type SignatureTemplate,
 } from "@/data/signature";
@@ -12,69 +11,64 @@ import { cn } from "@/lib/utils";
 import { SignatureCard } from "@/components/signature/SignatureCard";
 import { buttonClasses } from "@/components/ui/Button";
 
+const filterOptions = ["All", "Weddings", "Engagements"] as const;
+type SignatureFilter = (typeof filterOptions)[number];
+
+/** Weddings means every category except Engagement. */
+const matchesFilter = (template: SignatureTemplate, filter: SignatureFilter) =>
+  filter === "All"
+    ? true
+    : filter === "Engagements"
+      ? template.category === "Engagement"
+      : template.category !== "Engagement";
+
 export function SignatureGallery({ initialCategory = "All" }: { initialCategory?: string }) {
-  const [category, setCategory] = useState(initialCategory);
-  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<SignatureFilter>(
+    (filterOptions as readonly string[]).includes(initialCategory)
+      ? (initialCategory as SignatureFilter)
+      : "All",
+  );
 
-  const filtered = useMemo(() => {
-    const search = query.trim().toLowerCase();
-    return signatureTemplates.filter((template) => {
-      const matchesCategory = category === "All" || template.category === category;
-      const matchesQuery =
-        !search ||
-        template.title.toLowerCase().includes(search) ||
-        template.style.toLowerCase().includes(search) ||
-        template.description.toLowerCase().includes(search) ||
-        `${template.couple.bride} ${template.couple.groom}`.toLowerCase().includes(search);
-      return matchesCategory && matchesQuery;
-    });
-  }, [category, query]);
-
-  const countFor = (item: string) =>
-    item === "All"
-      ? signatureTemplates.length
-      : signatureTemplates.filter((template) => template.category === item).length;
-
-  const pillClass = (active: boolean) =>
-    cn(
-      "inline-flex h-9 items-center rounded-full border px-4 text-[0.7rem] font-light transition-colors duration-300",
-      active
-        ? "border-[#7a1c2a] bg-[#7a1c2a] text-white"
-        : "border-ink/15 bg-white/65 text-stone hover:border-ink/30 hover:bg-white hover:text-ink",
-    );
+  const filtered = useMemo(
+    () => signatureTemplates.filter((template) => matchesFilter(template, filter)),
+    [filter],
+  );
 
   return (
     <section id="collection" className="scroll-mt-24 bg-ivory">
-      <div className="mx-auto w-full max-w-[1164px] px-5 py-8 sm:px-6 sm:py-10"> 
-        <div className="flex flex-wrap items-center gap-2">
-          {["All", ...signatureCategories].map((item) => (
-            <button
-              key={item}
-              onClick={() => setCategory(item)}
-              aria-pressed={category === item}
-              className={pillClass(category === item)}
-            >
-              {item === "All" ? "All designs" : item === "Wedding" ? "Weddings" : item === "Engagement" ? "Engagements" : item}
-              <span className={cn("ml-1.5 text-[0.6rem]", category === item ? "text-white/55" : "text-mist")}>
-                ({countFor(item)})
-              </span>
-            </button>
-          ))}
-        </div>
+      <div className="mx-auto w-full max-w-[1164px] px-5 py-10 sm:px-6 sm:py-12">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+          <div className="max-w-[680px]">
+            <h2 className="display-title text-[2.2rem] text-[#123a35] sm:text-[2.75rem] lg:text-[3.2rem]">
+              Choose the invitation that feels like yours.
+            </h2>
+            <p className="mt-3 text-[0.88rem] font-light leading-relaxed text-stone">
+              Hover over a design to watch it open.
+            </p>
+          </div>
 
-        <div className="relative mt-5">
-          <Search className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by name, function or mood"
-            aria-label="Search live invitations"
-            className="h-12 w-full rounded-full border border-ink/15 bg-white/70 pl-12 pr-5 text-[0.9rem] font-light text-ink placeholder:text-mist focus:border-gold focus:bg-white focus:outline-none focus:ring-4 focus:ring-gold/10"
-          />
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {filterOptions.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setFilter(option)}
+                aria-pressed={filter === option}
+                className={cn(
+                  "inline-flex h-10 items-center rounded-full border px-5 text-[0.78rem] font-light transition-colors duration-300",
+                  filter === option
+                    ? "border-[#123a35] bg-[#123a35] text-[#f8f3e8]"
+                    : "border-ink/15 bg-white text-stone hover:border-[#123a35]/40 hover:text-[#123a35]",
+                )}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
         </div>
 
         {filtered.length ? (
-          <div className="mt-9 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10">
+          <div className="mt-9 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((template: SignatureTemplate, index) => (
               <SignatureCard key={template.id} template={template} priority={index < 3} />
             ))}
@@ -82,15 +76,12 @@ export function SignatureGallery({ initialCategory = "All" }: { initialCategory?
         ) : (
           <div className="mt-9 flex flex-col items-center border border-dashed border-ink/15 px-6 py-16 text-center">
             <Sparkles className="h-6 w-6 text-gold" />
-            <h2 className="mt-4 font-serif text-2xl">No designs match.</h2>
+            <h3 className="mt-4 font-serif text-2xl">No designs match.</h3>
             <p className="mt-2 max-w-sm text-sm font-light text-stone">
-              Try another word, or browse every invitation in the collection.
+              Try another filter, or browse every invitation in the collection.
             </p>
             <button
-              onClick={() => {
-                setCategory("All");
-                setQuery("");
-              }}
+              onClick={() => setFilter("All")}
               className={buttonClasses({ variant: "outline", size: "md", className: "mt-5 rounded-full" })}
             >
               Show all designs

@@ -15,37 +15,51 @@ function PhoneMockup({
   className,
   priority = false,
   showPreview = false,
-  active = false,
 }: {
   design: SignatureTemplate;
   className?: string;
   priority?: boolean;
   showPreview?: boolean;
-  active?: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hovered, setHovered] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
-    setPlaying(false);
+    setStarted(false);
   }, [design.id]);
+
+  // The trailer plays directly while the phone is on screen.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.25 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       video.pause();
+      video.currentTime = 0;
+      setStarted(false);
       return;
     }
-    if (active || hovered) {
+    if (inView || hovered) {
+      if (video.ended) video.currentTime = 0;
       void video.play().catch(() => undefined);
     } else {
       video.pause();
       video.currentTime = 0;
-      setPlaying(false);
+      setStarted(false);
     }
-  }, [active, hovered, design.id]);
+  }, [inView, hovered, design.id]);
 
   return (
     <Link
@@ -67,23 +81,21 @@ function PhoneMockup({
             sizes="(max-width: 768px) 50vw, 25vw"
             className={cn(
               "object-cover transition-opacity duration-300 group-hover/phone:scale-[1.035]",
-              playing && "opacity-0",
+              started && "opacity-0",
             )}
           />
           <video
             ref={videoRef}
             src={`/templates/${design.id}/trailer.mp4`}
             muted
-            loop
             playsInline
             preload="none"
             aria-hidden
             tabIndex={-1}
-            onPlaying={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
+            onPlaying={() => setStarted(true)}
             className={cn(
               "pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300",
-              playing && "opacity-100",
+              started && "opacity-100",
             )}
           />
           <span className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-black/35 via-transparent to-black/15" />
@@ -249,7 +261,7 @@ export function Hero() {
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="absolute left-1/2 top-0 w-[40%] -translate-x-1/2 sm:w-[46%]"
             >
-              <PhoneMockup design={active} className="relative w-full" priority showPreview active />
+              <PhoneMockup design={active} className="relative w-full" priority showPreview />
             </motion.div>
           </div>
 
