@@ -44,6 +44,15 @@ const referenceNavLinks = [
   { label: "Questions", href: "/faqs" },
 ];
 
+/** The merged landing page keeps one page: its nav scrolls to sections. */
+const landingNavLinks = [
+  { label: "Designs", href: "#designs" },
+  { label: "Guides", href: "#how-it-works" },
+  { label: "Pricing", href: "#pricing" },
+  { label: "Questions", href: "#faq" },
+  { label: "Partners", href: "#partners" },
+];
+
 const mobileCategories = ["Wedding", "Nikkah", "Mehndi", "Walima", "Engagement", "Anniversary"];
 
 export function SiteHeader() {
@@ -59,6 +68,8 @@ export function SiteHeader() {
   const accountRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const referenceHeader = pathname === "/signature";
+  const landingHeader = pathname === "/";
+  const primaryLinks = landingHeader ? landingNavLinks : referenceHeader ? referenceNavLinks : navLinks;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -134,6 +145,19 @@ export function SiteHeader() {
     router.push("/");
   };
 
+  /**
+   * In-page anchors from the mobile menu: close the menu first (it locks
+   * body scroll), then scroll once the lock is released.
+   */
+  const followLink = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    setMenuOpen(false);
+    if (!href.startsWith("#")) return;
+    event.preventDefault();
+    window.setTimeout(() => {
+      document.getElementById(href.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  };
+
   return (
     <>
       <AnimatePresence>
@@ -146,12 +170,13 @@ export function SiteHeader() {
           >
             <div className="container-lux flex min-h-9 items-center justify-center gap-3 px-8 py-1.5 text-center text-[0.55rem] uppercase tracking-[0.12em] text-ivory/75 sm:tracking-[0.2em]">
               <Sparkles className="hidden h-3 w-3 text-gold-light sm:block" />
-              <span className="sm:hidden">Complimentary preview on every design</span>
+              <span className="sm:hidden">Wedding season offer: 40% off · Rs 4,999 → Rs 2,999</span>
               <span className="hidden text-center sm:inline">
-                Complimentary preview with every design — no account needed
+                Wedding season offer: 40% off every invitation.{" "}
+                <span className="text-ivory/45 line-through">Rs 4,999</span> Rs 2,999
               </span>
-              <Link href="/gallery" className="hidden items-center gap-1 text-gold-light transition hover:text-ivory sm:flex">
-                Explore <ArrowRight className="h-3 w-3" />
+              <Link href="/#designs" className="hidden items-center gap-1 text-gold-light underline decoration-gold-light/40 underline-offset-4 transition hover:text-ivory sm:flex">
+                Choose a design <ArrowRight className="h-3 w-3" />
               </Link>
               <button
                 onClick={() => setAnnouncement(false)}
@@ -201,9 +226,11 @@ export function SiteHeader() {
             )}
             aria-label="Primary navigation"
           >
-            {(referenceHeader ? referenceNavLinks : navLinks).map((link) => {
+            {primaryLinks.map((link) => {
+              const isAnchor = link.href.startsWith("#");
               const base = link.href.split("?")[0];
-              const active = base === "/" ? pathname === "/" : pathname.startsWith(base);
+              const active =
+                !isAnchor && (base === "/" ? pathname === "/" : pathname.startsWith(base));
               return (
                 <Link
                   key={link.label}
@@ -229,7 +256,14 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
-            {referenceHeader ? (
+            {landingHeader ? (
+              <Link
+                href={user ? "/dashboard/invitations" : "/login"}
+                className="hidden h-9 items-center rounded-full bg-[#8E1B3A] px-5 text-[0.6rem] uppercase tracking-[0.14em] text-white transition hover:bg-[#74152f] sm:inline-flex"
+              >
+                My invitations
+              </Link>
+            ) : referenceHeader ? (
               <>
                 <Link
                   href={user ? "/dashboard/invitations" : "/login"}
@@ -380,7 +414,7 @@ export function SiteHeader() {
 
               <div className="container-lux flex-1 py-8">
                 <nav className="flex flex-col" aria-label="Mobile navigation">
-                  {navLinks.map((link, index) => (
+                  {primaryLinks.map((link, index) => (
                     <motion.div
                       key={link.label}
                       initial={{ opacity: 0, x: -10 }}
@@ -389,6 +423,7 @@ export function SiteHeader() {
                     >
                       <Link
                         href={link.href}
+                        onClick={(event) => followLink(event, link.href)}
                         className="flex items-center justify-between border-b border-ink/10 py-3.5 font-serif text-[1.55rem] text-ink"
                       >
                         {link.label}

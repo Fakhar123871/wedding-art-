@@ -44,38 +44,43 @@
   var sprig = '<svg class="spr" viewBox="0 0 120 36" aria-hidden="true"><use href="#s-sprig"/></svg>';
   var arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var P = [];
-  var page = function (inner, cls) { P.push('<section class="pg"><div class="card"><div class="arch">' + ART.arch + '</div><div class="ct ' + (cls || '') + '">' + inner + '</div></div>@NEXT@</section>'); };
+  var emblem = function (key) { return '<span class="emblem em-' + key + '"><img src="art/em-' + key + '.svg" alt="" loading="lazy"></span>'; };
+  var page = function (inner, cls, art) { P.push('<section class="pg"><div class="card"><div class="arch">' + ART.arch + '</div><div class="ct ' + (cls || '') + '">' + (art ? emblem(art) : '') + inner + '</div></div>@NEXT@</section>'); };
   var hero = function (inner) { P.push('<section class="pg hero"><div class="ct">' + inner + '</div>@NEXT@</section>'); };
 
+  var firstPath = cp.brideFirst ? 'couple.bride' : 'couple.groom', secondPath = cp.brideFirst ? 'couple.groom' : 'couple.bride';
   hero((guest ? '<p class="greet">Dear ' + esc(guest) + '</p>' : '<p class="k">' + esc(occ) + ' invitation</p>') +
-    '<p class="nm gold write">' + esc(first) + '</p><p class="and">and</p><p class="nm gold write w2">' + esc(second) + '</p>' + sprig +
+    '<p class="nm gold write" data-ia-field="' + firstPath + '">' + esc(first) + '</p><p class="and">and</p><p class="nm gold write w2" data-ia-field="' + secondPath + '">' + esc(second) + '</p>' + sprig +
     (mainEvent ? '<p class="k">' + esc(fdate(mainEvent.date)) + '</p>' : ''));
 
-  if (C.message) page('<p class="k">With love</p>' + sprig + '<p class="it">' + esc(C.message) + '</p>' + sprig);
+  if (C.message) page('<p class="k">With love</p>' + sprig + '<p class="it" data-ia-field="message">' + esc(C.message) + '</p>' + sprig, '', 'message');
 
   var daughter = (hosts.relation || 'daughter') !== 'son';
   var pA = daughter ? { full: cp.brideFull, rel: 'daughter', f: bf } : { full: cp.groomFull, rel: 'son', f: gf };
   var pB = daughter ? { full: cp.groomFull, rel: 'son', f: gf } : { full: cp.brideFull, rel: 'daughter', f: bf };
   page((C.bismillah ? '<p class="bis">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p><p class="sm" style="font-size:15px">In the name of Allah, the Most Gracious, the Most Merciful</p>' : '') +
-    '<p class="k" style="margin-top:6px">' + esc(hosts.line || pA.f.parents) + '</p>' +
+    '<p class="k" style="margin-top:6px" data-ia-field="hosts.line">' + esc(hosts.line || pA.f.parents) + '</p>' +
     '<p class="sm">request the pleasure of your company at the ' + esc(occ.toLowerCase()) + ' of their ' + pA.rel + '</p>' +
-    '<p class="big">' + esc(pA.full) + '</p><p class="and" style="font-size:28px">with</p>' +
-    '<p class="big">' + esc(pB.full) + '</p><p class="sm">' + pB.rel + ' of ' + esc(pB.f.parents) + (pB.f.city ? ', ' + esc(pB.f.city) : '') + '</p>');
+    '<p class="big" data-ia-field="' + (daughter ? 'couple.brideFull' : 'couple.groomFull') + '">' + esc(pA.full) + '</p><p class="and" style="font-size:28px">with</p>' +
+    '<p class="big" data-ia-field="' + (daughter ? 'couple.groomFull' : 'couple.brideFull') + '">' + esc(pB.full) + '</p><p class="sm">' + pB.rel + ' of ' + esc(pB.f.parents) + (pB.f.city ? ', ' + esc(pB.f.city) : '') + '</p>', '', 'names');
 
   events.forEach(function (e, i) {
+    var art = { mehndi: 'mehndi', baraat: 'baraat', walima: 'walima' }[String(e.kind).toLowerCase()] || 'event';
+    var ev = 'events[' + i + ']';
     var t = at(e), place = [e.venue, e.address].filter(Boolean).join(', '), qq = encodeURIComponent(place);
     var cal = t ? 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.kind + ' of ' + title) +
       '&dates=' + stamp(t) + '/' + stamp(new Date(+t + 4 * 36e5)) + '&ctz=Asia/Karachi&location=' + qq : '';
     var dateHtml = '<p class="big">' + esc(fdate(e.date)) + '</p>';
     var sch = (e.schedule && e.schedule.length ? e.schedule : [{ time: e.time, label: 'Arrival' }]).filter(function (s) { return s.time || s.label; });
-    page('<h2 class="fn">' + esc(e.kind) + '</h2>' +
+    var schAttr = (e.schedule && e.schedule.length) ? function (j, key) { return ' data-ia-field="' + ev + '.schedule[' + j + '].' + key + '"'; } : function () { return ''; };
+    page('<h2 class="fn" data-ia-field="' + ev + '.kind">' + esc(e.kind) + '</h2>' +
       (e.reveal ? '<div class="rv" role="button" tabindex="0" aria-label="Tap to see the date">' + dateHtml + '<span>Tap here to see the date</span></div>' : dateHtml) +
-      '<ul class="sch">' + sch.map(function (s) { return '<li><b>' + esc(ftime(s.time)) + '</b><span>' + esc(s.label) + '</span></li>'; }).join('') + '</ul>' +
-      '<p class="big" style="font-size:21px">' + esc(e.venue) + '</p><p class="sm">' + esc(e.address) + '</p>' +
-      (e.dress ? '<p class="sm"><i>Dress:</i> ' + esc(e.dress) + '</p>' : '') +
+      '<ul class="sch">' + sch.map(function (s, j) { return '<li><b' + schAttr(j, 'time') + '>' + esc(ftime(s.time)) + '</b><span' + schAttr(j, 'label') + '>' + esc(s.label) + '</span></li>'; }).join('') + '</ul>' +
+      '<p class="big" style="font-size:21px" data-ia-field="' + ev + '.venue">' + esc(e.venue) + '</p><p class="sm" data-ia-field="' + ev + '.address">' + esc(e.address) + '</p>' +
+      (e.dress ? '<p class="sm" data-ia-field="' + ev + '.dress"><i>Dress:</i> ' + esc(e.dress) + '</p>' : '') +
       '<div class="lks">' + (place ? '<a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + qq + '">Get directions</a>' : '') +
       (cal ? '<a class="lk" target="_blank" rel="noopener" href="' + cal + '">Add to calendar</a>' : '') + '</div>' +
-      '<p class="when">' + esc(inDays(e.date)) + '</p>');
+      '<p class="when">' + esc(inDays(e.date)) + '</p>', '', art);
   });
 
   if (C.mainDate) {
@@ -85,7 +90,7 @@
     for (var i = 0; i < lead; i++) cells += '<span></span>';
     for (var k = 1; k <= n; k++) cells += '<span class="' + (k === md.getDate() ? 'ev main' : marks[k] ? 'ev' : '') + '">' + k + '</span>';
     page('<p class="k">Save the date</p><p class="mon">' + esc(md.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })) + '</p><div class="cal">' + cells + '</div>' + sprig +
-      '<div class="leg">' + events.map(function (e) { var d = day(e.date); return '<span><b>' + esc(e.kind) + '</b> · ' + esc(d ? d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '') + '</span>'; }).join('') + '</div>');
+      '<div class="leg">' + events.map(function (e) { var d = day(e.date); return '<span><b>' + esc(e.kind) + '</b> · ' + esc(d ? d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '') + '</span>'; }).join('') + '</div>', '', 'calendar');
   }
 
   var R = C.rsvp || {};
@@ -93,15 +98,15 @@
     (R.enabled && events.length ? '<form class="fm" id="rsvp"><p class="h" style="text-align:center;font-size:26px">Will you join us?</p>' +
       '<input id="rs-name" required maxlength="60" placeholder="Your name" autocomplete="name" value="' + esc(guest) + '">' +
       events.map(function (e, j) { return '<label class="row" for="rs-' + j + '">' + esc(e.kind) + ' <input id="rs-' + j + '" type="number" min="0" max="30" value="0" inputmode="numeric"></label>'; }).join('') +
-      '<button type="submit">Send reply</button></form><div class="ok" id="rs-ok" role="status"></div>' : ''), 'top');
+      '<button type="submit">Send reply</button></form><div class="ok" id="rs-ok" role="status"></div>' : ''), 'top', 'countdown');
 
   if ((C.contacts || []).length) {
     page('<p class="k">For assistance</p><p class="it">We would be happy to help. Call or WhatsApp:</p>' + sprig + '<div class="ctc">' +
-      C.contacts.map(function (c) {
-        return '<div><p class="big" style="font-size:21px">' + esc(c.name) + '</p><p class="sm">' + esc(c.phone) + '</p><div class="lks">' +
+      C.contacts.map(function (c, ci) {
+        return '<div><p class="big" style="font-size:21px" data-ia-field="contacts[' + ci + '].name">' + esc(c.name) + '</p><p class="sm" data-ia-field="contacts[' + ci + '].phone">' + esc(c.phone) + '</p><div class="lks">' +
           (c.phone ? '<a class="lk" href="tel:' + esc(String(c.phone).replace(/\s/g, '')) + '">Call</a>' : '') +
           (c.whatsapp ? '<a class="lk fill" target="_blank" rel="noopener" href="https://wa.me/' + encodeURIComponent(c.whatsapp) + '">WhatsApp</a>' : '') + '</div></div>';
-      }).join('') + '</div>');
+      }).join('') + '</div>', '', 'contacts');
   }
 
   var W = C.wishes || {};
@@ -110,10 +115,10 @@
       '<form class="fm" id="wish"><input id="w-name" required maxlength="60" placeholder="Your name" value="' + esc(guest) + '">' +
       '<textarea id="w-text" required maxlength="400" placeholder="Write your wish"></textarea>' +
       '<input class="hp" id="w-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<button type="submit">Send wish</button></form><div class="ok" id="w-ok" role="status"></div>');
+      '<button type="submit">Send wish</button></form><div class="ok" id="w-ok" role="status"></div>', '', 'wishes');
   }
 
-  page('<p class="k">Dua</p>' + sprig + '<p class="it">' + esc(C.dua) + '</p>' + sprig + '<p class="nm" style="font-size:30px">' + esc(first) + '</p><p class="and">and</p><p class="nm" style="font-size:30px">' + esc(second) + '</p>');
+  page('<p class="k">Dua</p>' + sprig + '<p class="it" data-ia-field="dua">' + esc(C.dua) + '</p>' + sprig + '<p class="nm" style="font-size:30px">' + esc(first) + '</p><p class="and">and</p><p class="nm" style="font-size:30px">' + esc(second) + '</p>', '', 'dua');
 
   deck.innerHTML = P.map(function (h, i) { return h.replace('@NEXT@', i < P.length - 1 ? '<button class="next" type="button" data-next="' + (i + 1) + '" aria-label="Next page">' + arrow + '</button>' : ''); }).join('');
 
@@ -215,9 +220,7 @@
       setTimeout(function (el) { el.remove(); }.bind(null, s), 7000);
     }
   }
-  function open(fast) {
-    if (started) return; started = true;
-    audio.playSong();                                  // tap ke andar hi: browser awaaz allow karta hai
+  function reveal(fast) {
     var go = function (cls, ms) { setTimeout(function () { inv.classList.add(cls); }, ms); };
     if (fast || reduced) {
       inv.classList.add('skipping', 's1', 's2', 'opened');
@@ -227,12 +230,59 @@
       setTimeout(petalsFall, 2200);
       setTimeout(function () { gate.hidden = true; }, 3200);
     }
+  }
+  function open(fast) {
+    if (started) return; started = true;
+    audio.playSong();                                  // tap ke andar hi: browser awaaz allow karta hai
+    var video = $('openingTrailer');
+    var useTrailer = video && !fast && !reduced && typeof video.play === 'function';
+    if (useTrailer) {
+      // The template's own trailer plays once, then the gold names appear
+      // over its last frame before the invitation is revealed.
+      inv.classList.add('trailer');
+      var finished = false;
+      var finish = function () {
+        if (finished) return; finished = true;
+        video.removeEventListener('ended', finish);
+        inv.classList.add('s1');
+        setTimeout(function () { inv.classList.add('opened'); gate.hidden = true; }, 2200);
+      };
+      video.addEventListener('ended', finish);
+      setTimeout(finish, 12000);                        // safety net: never trap the guest
+      var played = video.play();
+      if (played && played.catch) played.catch(function () { inv.classList.remove('trailer'); finish(); });
+    } else {
+      reveal(fast);
+    }
     if (A.voiceAutoPlay && !audio.missing.voice) setTimeout(function () { audio.playVoice(); }, fast ? 1500 : 4500);
   }
   gate.addEventListener('click', function () { open(false); });
   gate.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(false); } });
   $('tap').addEventListener('click', function () { open(false); });
   $('skip').addEventListener('click', function () { open(true); });
+
+  // Opening name reveal: the couple's own names, so editing them in the
+  // editor updates the opening too.
+  (function () {
+    var nr = $('namesReveal'), cp = C.couple || {};
+    if (!nr) return;
+    var bride = cp.brideFull || cp.bride || '', groom = cp.groomFull || cp.groom || '';
+    if (!bride && !groom) { nr.hidden = true; return; }
+    $('nameFirst').textContent = cp.brideFirst ? bride : groom;
+    $('nameSecond').textContent = cp.brideFirst ? groom : bride;
+  })();
+
+  // Click-to-edit: inside the editor's preview iframe, only elements the
+  // engine marks with data-ia-field are reported to the editor. Decorative
+  // text has no marker and stays inert.
+  if (window.parent && window.parent !== window) {
+    document.addEventListener('click', function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest('[data-ia-field]') : null;
+      if (!el) return;
+      ev.preventDefault(); ev.stopPropagation();
+      window.parent.postMessage({ type: 'ia:edit', path: el.getAttribute('data-ia-field') }, '*');
+    }, true);
+  }
 
   if (location.hash === '#open') open(true);           // admin preview
   var jump = /^#page(\d+)$/.exec(location.hash);       // editor preview: #page3 = teesra page

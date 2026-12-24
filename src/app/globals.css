@@ -233,6 +233,17 @@ input[type="range"] {
   background-size: 48px 48px;
 }
 
+/* ---------- Landing page ---------- */
+.landing {
+  background: #fdf6f0;
+}
+.landing h1,
+.landing h2,
+.landing h3,
+.landing .display-title {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
 .sig-card {
   display: flex;
   flex-direction: column;
@@ -392,7 +403,7 @@ input[type="range"] {
 .sig-card__price-now {
   font-size: 1.35rem;
   font-weight: 500;
-  color: #123a35;
+  color: #8E1B3A;
 }
 .sig-card__actions {
   display: grid;
@@ -417,22 +428,22 @@ input[type="range"] {
     color 0.3s ease;
 }
 .sig-card__btn--outline {
-  border: 1px solid rgba(18, 58, 53, 0.35);
+  border: 1px solid rgba(142, 27, 58, 0.35);
   background: #ffffff;
-  color: #123a35;
+  color: #8E1B3A;
 }
 .sig-card__btn--outline:hover {
-  border-color: #123a35;
-  background: rgba(18, 58, 53, 0.05);
+  border-color: #8E1B3A;
+  background: rgba(142, 27, 58, 0.05);
 }
 .sig-card__btn--fill {
-  border: 1px solid #123a35;
-  background: #123a35;
-  color: #f8f3e8;
+  border: 1px solid #8E1B3A;
+  background: #8E1B3A;
+  color: #fdf6f0;
 }
 .sig-card__btn--fill:hover {
-  background: #17473f;
-  border-color: #17473f;
+  background: #74152f;
+  border-color: #74152f;
 }
 
 @media (prefers-reduced-motion: reduce) {

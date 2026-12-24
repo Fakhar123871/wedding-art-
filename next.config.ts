@@ -5,6 +5,19 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   devIndicators: false,
+  /**
+   * The designs gallery now lives on the landing page. /signature keeps
+   * working by redirecting there; /signature/[id] is a separate route and
+   * is unaffected.
+   */
+  async redirects() {
+    return [
+      { source: "/signature", destination: "/", permanent: false },
+      { source: "/services", destination: "/", permanent: false },
+      { source: "/how-it-works", destination: "/", permanent: false },
+      { source: "/pricing", destination: "/", permanent: false },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

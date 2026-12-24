@@ -35,12 +35,12 @@ export function SignatureGallery({ initialCategory = "All" }: { initialCategory?
   );
 
   return (
-    <section id="collection" className="scroll-mt-24 bg-ivory">
+    <section id="designs" className="scroll-mt-24 bg-ivory">
       <div className="mx-auto w-full max-w-[1164px] px-5 py-10 sm:px-6 sm:py-12">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
           <div className="max-w-[680px]">
-            <h2 className="display-title text-[2.2rem] text-[#123a35] sm:text-[2.75rem] lg:text-[3.2rem]">
-              Choose the invitation that feels like yours.
+            <h2 className="display-title text-[2.2rem] text-[#0F3D33] sm:text-[2.75rem] lg:text-[3.2rem]">
+              Find the one that feels like you.
             </h2>
             <p className="mt-3 text-[0.88rem] font-light leading-relaxed text-stone">
               Hover over a design to watch it open.
@@ -70,7 +70,7 @@ export function SignatureGallery({ initialCategory = "All" }: { initialCategory?
         {filtered.length ? (
           <div className="mt-9 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((template: SignatureTemplate, index) => (
-              <SignatureCard key={template.id} template={template} priority={index < 3} />
+              <SignatureCard key={template.id} template={template} priority={index < 4} pattern={index} />
             ))}
           </div>
         ) : (
@@ -89,30 +89,20 @@ export function SignatureGallery({ initialCategory = "All" }: { initialCategory?
           </div>
         )}
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[1.4rem] border border-gold/25 bg-gold/[0.05] px-6 py-6 text-center sm:flex-row sm:text-left">
-          <div>
-            <p className="font-serif text-[1.35rem] leading-tight text-ink">Every design can be made yours.</p>
-            <p className="mt-1 text-[0.75rem] font-light leading-relaxed text-stone">
-              Names, functions, dates, directions and RSVP can be personalised by the studio.
-            </p>
-          </div>
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#D9A441]/25 bg-[#D9A441]/[0.06] px-6 py-5 text-center sm:flex-row sm:text-left">
+          <p className="text-[0.78rem] font-light leading-relaxed text-stone">
+            <span className="font-serif text-[1.05rem] text-ink">Every design can be made yours.</span>{" "}
+            Names, functions, dates and directions, personalised by the studio.
+          </p>
           <Link
             href="/contact"
-            className={buttonClasses({ variant: "primary", size: "md", className: "shrink-0 rounded-full" })}
+            className={buttonClasses({
+              variant: "primary",
+              size: "md",
+              className: "shrink-0 rounded-full bg-[#8E1B3A] hover:bg-[#74152f]",
+            })}
           >
-            Enquire about this collection <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="mt-4 flex flex-col items-center justify-between gap-4 rounded-[1.4rem] border border-ink/10 bg-cream/40 px-6 py-6 text-center sm:flex-row sm:text-left">
-          <div>
-            <p className="script-accent text-2xl text-gold-deep">Prefer to build it yourself?</p>
-            <p className="mt-1 text-[0.75rem] font-light text-stone">
-              The Atelier collection has 21 designs with a full text, colour, image and music editor.
-            </p>
-          </div>
-          <Link href="/gallery" className={buttonClasses({ variant: "outline", size: "md", className: "shrink-0 rounded-full" })}>
-            Explore Atelier designs <ArrowRight className="h-3.5 w-3.5" />
+            Enquire <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>

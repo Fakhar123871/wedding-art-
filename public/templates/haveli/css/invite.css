@@ -216,3 +216,122 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* ---------- Haveli: apni opening aur rang ---------- */
 .inv{--dlo:108px 510px;--dro:292px 510px;--zo:200px 520px}
+
+/* ---------- Opening: gold name reveal ---------- */
+.names-reveal{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s}
+.names-reveal .names-glow{position:absolute;left:50%;top:50%;width:130%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(circle,#ffca6a45 0%,#ff9d3a16 42%,transparent 66%);opacity:0}
+.names-reveal .names-k{font:500 11px/1.4 Cinzel,serif;letter-spacing:.28em;text-transform:uppercase;color:#e8c06a;text-shadow:0 2px 10px #000;margin:0;opacity:0}
+.names-reveal .names-n{font:400 clamp(26px,7.4vw,34px)/1.15 "Cormorant Garamond",serif;color:#f7dda2;text-shadow:0 2px 16px #000,0 0 26px #ffb84a66;margin:6px 0 0;opacity:0}
+.names-reveal .names-and{font:400 22px/1 "Great Vibes",cursive;color:#e8c06a;margin:2px 0 0;opacity:0}
+.s1 .names-reveal{opacity:1}
+.s1 .names-reveal .names-glow{animation:nameGlow 2.4s ease-out forwards}
+.s1 .names-reveal .names-k{animation:nameIn .9s .3s forwards}
+.s1 .names-reveal .names-n{animation:nameIn 1.1s .55s forwards}
+.s1 .names-reveal .names-and{animation:nameIn .8s .8s forwards}
+.s1 .names-reveal #nameSecond{animation-delay:.95s}
+.opened .names-reveal{opacity:0;transition:opacity .7s}
+@keyframes nameIn{from{opacity:0;transform:translateY(16px);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+@keyframes nameGlow{0%{opacity:0;transform:scale(.6)}45%{opacity:1}100%{opacity:.7;transform:scale(1.1)}}
+/* a hand-opened feel: the right door answers a beat later */
+.s1 .gate .dr{transition-delay:.07s}
+@media (prefers-reduced-motion:reduce){
+  .names-reveal .names-glow,.names-reveal .names-k,.names-reveal .names-n,.names-reveal .names-and{animation:none!important;transition:none!important;filter:none!important}
+  .s1 .names-reveal .names-k,.s1 .names-reveal .names-n,.s1 .names-reveal .names-and{opacity:1!important;transform:none!important}
+}
+
+/* ---------- Opening trailer: the template's own video, played once ---------- */
+.opening-trailer{position:absolute;inset:0;z-index:7;width:100%;height:100%;object-fit:cover;background:#0b0410;opacity:0;pointer-events:none;transition:opacity .5s}
+.trailer .opening-trailer{opacity:1}
+.trailer.opened .opening-trailer{opacity:0;transition:opacity .8s}
+.trailer .kick,.trailer .tap,.trailer .skip{opacity:0;pointer-events:none}
+
+/* ---------- Phase 5.2: shared dark shell (floral field + gold mihrab) ---------- */
+:root{--shell-bg:#160c07;--shell-text:#f0e3c8;--shell-mute:#c3ad87;--shell-gold:#c9a24a;--shell-amber:#e0a53a}
+.card{
+  border-radius:0;
+  background-color:var(--shell-bg);
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%20viewBox%3D'0%200%2064%2064'%3E%3Cg%20fill%3D'none'%20stroke%3D'%233a2113'%20stroke-width%3D'1'%3E%3Cg%20transform%3D'translate(16%2016)'%3E%3Cellipse%20rx%3D'3.4'%20ry%3D'6.2'%2F%3E%3Cellipse%20rx%3D'3.4'%20ry%3D'6.2'%20transform%3D'rotate(45)'%2F%3E%3Cellipse%20rx%3D'3.4'%20ry%3D'6.2'%20transform%3D'rotate(90)'%2F%3E%3Cellipse%20rx%3D'3.4'%20ry%3D'6.2'%20transform%3D'rotate(135)'%2F%3E%3C%2Fg%3E%3Cg%20transform%3D'translate(48%2048)'%3E%3Cellipse%20rx%3D'3.4'%20ry%3D'6.2'%2F%3E%3Cellipse%20rx%3D'3.4'%20ry%3D'6.2'%20transform%3D'rotate(45)'%2F%3E%3Cellipse%20rx%3D'3.4'%20ry%3D'6.2'%20transform%3D'rotate(90)'%2F%3E%3Cellipse%20rx%3D'3.4'%20ry%3D'6.2'%20transform%3D'rotate(135)'%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Ccircle%20cx%3D'16'%20cy%3D'16'%20r%3D'1'%20fill%3D'%233a2113'%2F%3E%3Ccircle%20cx%3D'48'%20cy%3D'48'%20r%3D'1'%20fill%3D'%233a2113'%2F%3E%3C%2Fsvg%3E");
+  background-size:64px 64px;
+  box-shadow:0 18px 40px -18px #000c,inset 0 0 0 1px #c9a24a1f;
+}
+.card::before{
+  inset:0;border:0;border-radius:0;z-index:1;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20406%20876'%20preserveAspectRatio%3D'none'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23c9a24a'%20stroke-linecap%3D'round'%3E%3Cpath%20d%3D'M10%20866V330Q10%20185%20203%2084Q396%20185%20396%20330V866'%20stroke-opacity%3D'.85'%20stroke-width%3D'1.3'%2F%3E%3Cpath%20d%3D'M19%20866V334Q19%20192%20203%2096Q387%20192%20387%20334V866'%20stroke-opacity%3D'.45'%20stroke-width%3D'.7'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;
+}
+.card::after{display:none}
+.pg{padding:0}
+:root{--stage:radial-gradient(ellipse at 50% 100%,#2a170f,#160c08 60%,#0b0605)}
+.arch{display:none}
+.ct{padding-top:clamp(84px,22%,130px);color:var(--shell-text)}
+.k,.and,.when,.spr,.greet{color:var(--shell-gold)}
+.nm,.fn,.h,.mon{color:var(--shell-text)}
+.big{color:#f6ead2}
+.sm,.sch li,.cal span,.leg,.fm label.row{color:var(--shell-mute)}
+.it{color:#e6d6b6}
+.bis{color:var(--shell-gold)}
+.sch li{border-bottom-color:#c9a24a44}
+.sch b,.leg b,.cd strong,.wl b,.ok,.cal b,.cd span{color:var(--shell-gold)}
+.rv{background:#1f130b;border-color:#c9a24a88}
+.rv span{color:var(--shell-gold)}
+.cd div{background:#1f130b;border-color:#c9a24a55}
+.cal .ev{color:#f0d9a6}
+.cal .ev::after{background:var(--shell-amber)}
+.cal .main{color:#1d1108}
+.cal .main::before{background:var(--shell-gold);box-shadow:0 0 0 3px #c9a24a55}
+.lk{background:#241608;border-color:#c9a24a99;color:#e9c887}
+.lk:hover{background:#2f1d0c}
+.lk.fill{background:var(--shell-amber);border-color:var(--shell-amber);color:#2a1603}
+.next{background:#f3e7cf;border-color:#f3e7cf;color:#2a1603;box-shadow:0 10px 24px -12px #000}
+.fm input,.fm textarea{background:#1f130b;border-color:#c9a24a66;color:var(--shell-text)}
+.fm button{background:var(--shell-amber);color:#2a1603}
+.ctc>div{background:#1f130b;border-color:#c9a24a55}
+.wl div{border-left-color:var(--shell-gold)}
+.msg{background:#1d120ae8;border-color:#c9a24a66;color:var(--shell-text)}
+.msg .tm{color:var(--shell-mute)}
+.ring{background:var(--shell-gold);color:#2a1603}
+.snd{background:#1d120ae8;border-color:#c9a24a66;color:#e9c887}
+.snd:not(.on)::after{background:#e9c887}
+
+/* ---------- Per-section emblems (unique artwork per page) ---------- */
+.emblem{display:grid;place-items:center;margin-bottom:2px;pointer-events:none}
+.emblem img{width:48px;height:48px;opacity:.92}
+.hero .emblem{display:none}
+
+/* ---------- Design tab: five card styles ---------- */
+/* Arch is the default mihrab shell defined above. */
+.st-gilt .card::before{inset:10px;border:2px solid #c9a24a;border-radius:6px;background:none}
+.st-gilt .card::after{display:block;content:"";position:absolute;inset:17px;border:1px solid #c9a24a88;border-radius:3px;pointer-events:none;z-index:1}
+.st-gilt .ct{padding-inline:38px}
+
+.st-modern .card::before{inset:22px auto 22px 22px;width:1px;height:auto;border:0;background:#c9a24a55}
+.st-modern .card::after{display:none}
+.st-modern .ct{align-items:flex-start;text-align:left;padding:84px 34px 64px 40px}
+.st-modern .emblem{display:none}
+.st-modern .spr{margin-inline:0}
+.st-modern .sch{max-width:none}
+.st-modern .next{left:auto;right:20px;translate:0 0}
+.st-modern .nm,.st-modern .fn,.st-modern .h,.st-modern .mon{font-size:1.12em}
+
+.st-ticket .card::before{inset:calc(var(--ny) + 10px) 10px 10px;border:1px dashed #c9a24a99;border-radius:0;background:none}
+.st-ticket .card::after{display:none}
+.st-ticket .ct::before{content:"IA";position:absolute;top:calc((100cqw - 28px) * 120 / 340 + 34px);right:22px;display:grid;place-items:center;width:42px;height:42px;border:1px dashed #c9a24a99;border-radius:50%;font:600 13px Cinzel,serif;color:#c9a24a;transform:rotate(-9deg)}
+.st-ticket .next{bottom:26px}
+
+.st-viewfinder .card::before{
+  inset:14px;border:0;background-color:transparent;
+  background-image:
+    linear-gradient(#c9a24a,#c9a24a),linear-gradient(#c9a24a,#c9a24a),
+    linear-gradient(#c9a24a,#c9a24a),linear-gradient(#c9a24a,#c9a24a),
+    linear-gradient(#c9a24a,#c9a24a),linear-gradient(#c9a24a,#c9a24a),
+    linear-gradient(#c9a24a,#c9a24a),linear-gradient(#c9a24a,#c9a24a);
+  background-repeat:no-repeat;
+  background-size:30px 1px,1px 30px,30px 1px,1px 30px,30px 1px,1px 30px,30px 1px,1px 30px;
+  background-position:left top,left top,right top,right top,left bottom,left bottom,right bottom,right bottom;
+}
+.st-viewfinder .card::after{display:none}
+.st-viewfinder .ct::after{content:"REC";position:absolute;top:22px;left:26px;font:600 9px/1 monospace;letter-spacing:.14em;color:#e0604c}
+.st-viewfinder .ct::before{content:"";position:absolute;top:22px;left:52px;width:6px;height:6px;border-radius:50%;background:#e0604c;animation:recblink 1.6s steps(1) infinite}
+.st-viewfinder .next{border-radius:4px}
+@keyframes recblink{50%{opacity:.15}}
+
+

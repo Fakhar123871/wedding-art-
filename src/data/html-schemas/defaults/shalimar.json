@@ -1,0 +1,134 @@
+{
+  "occasion": "Wedding",
+  "couple": {
+    "groom": "Hamza",
+    "bride": "Zoya",
+    "groomFull": "Hamza Qureshi",
+    "brideFull": "Zoya Malik",
+    "brideFirst": false
+  },
+  "hosts": {
+    "line": "Mr. & Mrs. Adnan Malik",
+    "relation": "daughter"
+  },
+  "families": {
+    "groom": {
+      "parents": "Mr. & Mrs. Khalid Qureshi",
+      "city": "Karachi"
+    },
+    "bride": {
+      "parents": "Mr. & Mrs. Adnan Malik",
+      "city": "Lahore"
+    }
+  },
+  "message": "Under the lamps of a garden night, our families invite you to celebrate the wedding of their children.",
+  "bismillah": true,
+  "mainDate": "2027-04-10",
+  "events": [
+    {
+      "kind": "Mehndi",
+      "date": "2027-04-08",
+      "venue": "The Malik Residence",
+      "address": "21-B Gulberg III, Lahore",
+      "dress": "Green and gold",
+      "schedule": [
+        {
+          "time": "19:30",
+          "label": "Arrival"
+        },
+        {
+          "time": "21:00",
+          "label": "Mehndi ceremony"
+        },
+        {
+          "time": "22:00",
+          "label": "Dinner"
+        }
+      ]
+    },
+    {
+      "kind": "Nikkah",
+      "date": "2027-04-09",
+      "venue": "Badshahi Mosque",
+      "address": "Walled City, Lahore",
+      "reveal": true,
+      "schedule": [
+        {
+          "time": "17:00",
+          "label": "Nikkah"
+        },
+        {
+          "time": "18:00",
+          "label": "Hi-tea"
+        }
+      ]
+    },
+    {
+      "kind": "Baraat",
+      "date": "2027-04-10",
+      "venue": "Shalimar Lawn Marquee",
+      "address": "G.T. Road, Lahore",
+      "schedule": [
+        {
+          "time": "20:00",
+          "label": "Arrival of the Baraat"
+        },
+        {
+          "time": "21:00",
+          "label": "Dinner"
+        },
+        {
+          "time": "22:30",
+          "label": "Rukhsati"
+        }
+      ]
+    },
+    {
+      "kind": "Walima",
+      "date": "2027-04-11",
+      "venue": "Royal Palm",
+      "address": "52 Canal Bank Road, Lahore",
+      "schedule": [
+        {
+          "time": "20:00",
+          "label": "Arrival"
+        },
+        {
+          "time": "21:30",
+          "label": "Dinner"
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Khalid Qureshi",
+      "phone": "0300 5550311",
+      "whatsapp": "923005550311"
+    },
+    {
+      "name": "Adnan Malik",
+      "phone": "0321 5550422",
+      "whatsapp": "923215550422"
+    }
+  ],
+  "dua": "May Allah bless this union, place love and mercy between them, and keep them together in goodness. Ameen.",
+  "audio": {
+    "song": "/audio/blush-waltz.wav",
+    "songStart": 0,
+    "songVolume": 0.55,
+    "voice": "",
+    "voiceFrom": "Ammi and Abbu",
+    "voiceAutoPlay": false
+  },
+  "rsvp": {
+    "enabled": true,
+    "whatsapp": "923005550123",
+    "endpoint": ""
+  },
+  "wishes": {
+    "enabled": true,
+    "whatsapp": "923005550123",
+    "endpoint": ""
+  }
+}
