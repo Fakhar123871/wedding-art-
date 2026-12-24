@@ -6,7 +6,11 @@
     "dev": "node scripts/run-next.mjs dev",
     "build": "node scripts/run-next.mjs build",
     "start": "node scripts/run-next.mjs start",
-    "lint": "node node_modules/eslint/bin/eslint.js ."
+    "lint": "node node_modules/eslint/bin/eslint.js .",
+    "templates:assets": "node scripts/audit-template-assets.mjs",
+    "templates:defaults": "node scripts/sync-html-template-defaults.mjs",
+    "templates:defaults:check": "node scripts/sync-html-template-defaults.mjs --check",
+    "test:templates": "node scripts/browser-regression.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",

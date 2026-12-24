@@ -67,7 +67,7 @@ If `next dev` is needed for debugging, run it through the scripts above.
 - Local generated WAV audio
 - Local SVG art and provided standalone invitation templates
 
-## 4. Current State (verified December 8, 2026)
+## 4. Current State (verified December 21, 2026)
 
 ### Atelier collection
 - 21 editable invitation designs.
@@ -90,9 +90,10 @@ If `next dev` is needed for debugging, run it through the scripts above.
   - `/signature` — reference-inspired design gallery
   - `/signature/[id]` — full-screen live invitation in an iframe
 - `/signature` header uses a reference-inspired variant of `SiteHeader` (5 nav items, aligned 1116px content, burgundy “Create an invitation” pill).
-- Gallery cards are reference-style: pastel stage, closed-cover phone on the left, opened-card scene on the right, lift-and-parallax hover.
-- Every card is one link: hovering or keyboard-focusing plays a short muted, looped portrait `trailer.mp4` inside the phone screen; leaving pauses and resets it to the cover. A small “Live” badge appears while playing.
-- Cards show a from-price, a Bestseller/Premium tag, and two actions: Enquire (`/contact?design=<id>`) and Details (`/signature/<id>`). The media, title and price are one link.
+- Gallery cards are single white cards with a thin border: soft-background stage on top (closed-cover phone left, opened-card scene right at equal height), then title, category, price and two equal buttons.
+- The `/signature` collection header has the heading “Choose the invitation that feels like yours.” + “Hover over a design to watch it open.” on the left and three pill filters (All / Weddings / Engagements) on the right. Weddings = every category except Engagement; Engagements = Engagement only. There is no search bar and no old category pills.
+- The grid is 3 columns desktop, 2 tablet, 1 mobile. The card media is one link to `/signature/<id>`; hovering or keyboard-focusing plays a short muted, looped portrait `trailer.mp4` inside the phone screen; leaving pauses and resets it to the cover. A small “Live” badge appears while playing.
+- Each card shows title, category and price: struck-through `Rs 4,999` beside the current `Rs 2,999` (same on every Signature design). Buttons: Preview (outline → `/signature/<id>`) and Use this design (filled pine → `/contact?design=<id>`).
 - Clicking a card opens the live invitation. Music starts on tap where audio is supported.
 - The homepage hero now uses the same live designs inside a three-phone carousel; arrows cycle through all 17 designs, the carousel auto-advances every 7 seconds, the centre phone auto-plays its trailer and side phones play theirs on hover.
 - The homepage “Designs our couples return to” section uses the Signature cards, not the Atelier CSS covers.
@@ -243,11 +244,11 @@ Rules:
 - Use `/templates/<id>/card-cover.png` in the phone.
 - Use `/templates/<id>/card-scene.png` in the opened card.
 - Play `/templates/<id>/trailer.mp4` inside the phone screen on hover or keyboard focus (muted, looped, playsInline, preload none); pause and reset on leave/blur. Respect `prefers-reduced-motion`.
-- Use a 7/6 stage, 29% phone width, 34% scene width.
+- Use a 7/6 stage with equal-height phone and scene: shared `height: 60cqi`, phone `width: 28.4cqi`, scene `width: 33.75cqi` (inside `container-type: inline-size`).
+- Render one white rounded card (`.sig-card__frame`, thin border, overflow hidden). The media (`.sig-card__media`) is the only link to `/signature/<id>`; the title is not a link.
+- Card body (`.sig-card__body`): title (`.sig-card__title`), category (`.sig-card__meta`), price (`.sig-card__price`) = struck-through `.sig-card__price-was` “Rs 4,999” + `.sig-card__price-now` “Rs 2,999” in pine `#123a35`.
+- Two equal buttons (`.sig-card__actions`, 1fr/1fr): Preview (`.sig-card__btn--outline`) → `/signature/<id>`; Use this design (`.sig-card__btn--fill`, pine) → `/contact?design=<id>`.
 - Hover: card lifts -6px, phone rises, scene moves forward, small “Live” badge appears.
-- Open `/signature/<id>` on click. The media, title and price are one link.
-- Show title, category, from-price, Bestseller/Premium tag and Enquire/Details actions below, reference-style.
-- Actions are rounded pills: deep-pine filled Enquire with cream text and a gold-outline Details button.
 
 CSS classes: `.sig-card__*` and `.jaali-pattern` in `globals.css`.
 
@@ -301,6 +302,15 @@ Then verify:
 Visual QA can be done with the terminal browser tool or a temporary `playwright-core` install using the system Chrome. Remove temporary QA scripts/dependencies afterwards.
 
 ## 13. Recent Change Log
+
+### 2026-12-21
+- Redesigned the Signature collection on `/signature` (shared `SignatureCard`, so the homepage section changed too):
+  - New collection header: heading “Choose the invitation that feels like yours.” + subline on the left, three pill filters (All / Weddings / Engagements) on the right; removed the search bar and old category pills.
+  - Grid is now 3 columns desktop / 2 tablet / 1 mobile (was 2/2/1 reference-style).
+  - Cards are single white cards with a thin border: equal-height phone + scene on a soft stage, then title, category, price, and two equal buttons — Preview (outline → `/signature/<id>`) and Use this design (filled pine → `/contact?design=<id>`). Dropped the “From” label, Bestseller/Premium tags and builder note.
+  - Price on every Signature card: struck-through `Rs 4,999` + current `Rs 2,999` (`.sig-card__price-was` / `.sig-card__price-now`); pine `#123a35` for heading, active pill, price and filled button.
+  - Trailer playback on hover/keyboard focus, “Live” badge and reduced-motion handling kept (reduced-motion no longer applies `translateY(-50%)` to `.sig-card__frame`).
+- Verified: `npm run lint` (0 errors) and `npm run build` (95 routes); checked 390/768/1440 widths — 1/2/3 columns, zero horizontal overflow, no clipped elements; filter counts 16/1/17; buttons link correctly; homepage cards render the same price.
 
 ### 2026-12-09
 - Signature card details and actions now sit inside a bordered white panel; the Details button has a filled cream background so all button text is covered.

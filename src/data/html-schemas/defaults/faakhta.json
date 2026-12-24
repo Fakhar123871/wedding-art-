@@ -1,0 +1,77 @@
+{
+  "couple": {
+    "groom": "Ahmed",
+    "bride": "Maryam",
+    "groomFull": "Ahmed Javed",
+    "brideFull": "Maryam Kamran",
+    "brideFirst": false
+  },
+  "families": {
+    "groom": {
+      "parents": "Mr. & Mrs. Javed Iqbal",
+      "city": "Lahore"
+    },
+    "bride": {
+      "parents": "Mr. & Mrs. Kamran Aziz",
+      "city": "Karachi"
+    }
+  },
+  "message": "With joy in our hearts, our families request the pleasure of your company as we begin our life together.",
+  "bismillah": true,
+  "verse": {
+    "arabic": "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا",
+    "translation": "And among His signs is that He created for you spouses from among yourselves, that you may find tranquillity in them.",
+    "source": "Surah Ar-Rum 30:21"
+  },
+  "mainDate": "2027-03-14",
+  "events": [
+    {
+      "kind": "Mehndi",
+      "date": "2027-03-12",
+      "time": "19:00",
+      "venue": "Iqbal Family Lawn",
+      "address": "House 21, Street 4, Model Town, Lahore",
+      "dress": "Yellow and green"
+    },
+    {
+      "kind": "Nikkah",
+      "date": "2027-03-14",
+      "time": "16:00",
+      "venue": "Masjid-e-Noor",
+      "address": "Block C, Model Town, Lahore",
+      "dress": ""
+    },
+    {
+      "kind": "Baraat",
+      "date": "2027-03-14",
+      "time": "19:30",
+      "venue": "Royal Palm Marquee",
+      "address": "Canal Bank Road, Lahore",
+      "dress": "Formal"
+    },
+    {
+      "kind": "Walima",
+      "date": "2027-03-16",
+      "time": "20:00",
+      "venue": "Pearl Banquet Hall",
+      "address": "Main Boulevard, Gulberg III, Lahore",
+      "dress": ""
+    }
+  ],
+  "dua": "May Allah bless this union, place love and mercy between them, and keep them together in goodness. Ameen.",
+  "contact": {
+    "name": "Javed Iqbal",
+    "phone": "0300 5550123"
+  },
+  "audio": {
+    "song": "/audio/golden-hour.wav",
+    "voice": "",
+    "voiceFrom": "Ammi and Abbu",
+    "songVolume": 0.6
+  },
+  "rsvp": {
+    "enabled": true,
+    "whatsapp": "923005550123",
+    "endpoint": ""
+  }
+}

@@ -34,7 +34,7 @@ const steps = [
 
 export function HowItWorksSection() {
   return (
-    <section className="relative overflow-hidden border-y border-ink/10 bg-cream/45">
+    <section id="how-it-works" className="relative scroll-mt-24 overflow-hidden border-y border-ink/10 bg-cream/45">
       <div className="pointer-events-none absolute left-1/2 top-0 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/10" />
       <div className="container-lux relative py-20 sm:py-24 lg:py-28">
         <Reveal>
@@ -56,7 +56,7 @@ export function HowItWorksSection() {
           <div className="pointer-events-none absolute left-[16.66%] right-[16.66%] top-7 hidden border-t border-dashed border-gold/30 md:block" />
           {steps.map((step, index) => (
             <Reveal key={step.number} delay={index * 0.12} className="relative">
-              <div className="group relative border border-ink/10 bg-white/65 p-6 sm:p-7">
+              <div className="group relative rounded-2xl border border-ink/10 bg-white/65 p-6 sm:p-7">
                 <div className="mb-6 flex items-start justify-between">
                   <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border border-gold/35 bg-ivory text-gold-deep shadow-[0_10px_30px_-18px_rgba(176,141,87,0.6)]">
                     <step.icon className="h-5 w-5" strokeWidth={1.2} />
@@ -73,16 +73,32 @@ export function HowItWorksSection() {
           ))}
         </div>
 
-        <Reveal className="mt-12 flex flex-col items-center gap-4">
-          <Link href="/gallery" className={buttonClasses({ variant: "primary", size: "lg" })}>
-            Start with a design <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-          <p className="text-[0.7rem] font-light text-stone">
-            Free preview, always.{" "}
-            <Link href="/how-it-works" className="link-underline text-gold-deep">
-              Read the full process
+        <Reveal className="mt-12">
+          <div
+            id="pricing"
+            className="mx-auto flex max-w-3xl scroll-mt-24 flex-col items-center justify-between gap-5 rounded-2xl border border-[#D9A441]/40 bg-white px-6 py-6 text-center sm:flex-row sm:text-left"
+          >
+            <div>
+              <p className="text-[0.55rem] uppercase tracking-[0.2em] text-[#8E1B3A]">One invitation, one price</p>
+              <p className="mt-1 font-serif text-[2rem] leading-none text-ink">
+                Rs 2,999{" "}
+                <span className="text-base font-light text-stone line-through">Rs 4,999</span>
+              </p>
+              <p className="mt-1.5 text-[0.72rem] font-light text-stone">
+                Preview free. Pay once when you are ready.
+              </p>
+            </div>
+            <Link
+              href="#designs"
+              className={buttonClasses({
+                variant: "primary",
+                size: "lg",
+                className: "shrink-0 rounded-full bg-[#8E1B3A] hover:bg-[#74152f]",
+              })}
+            >
+              Choose your design <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-          </p>
+          </div>
         </Reveal>
       </div>
     </section>
