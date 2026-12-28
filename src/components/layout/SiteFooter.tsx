@@ -57,9 +57,9 @@ const columns = [
   {
     title: "Occasions",
     links: [
-      { label: "Nikkah", href: "/gallery?category=Nikkah" },
-      { label: "Mehndi", href: "/gallery?category=Mehndi" },
-      { label: "Walima", href: "/gallery?category=Walima" },
+      { label: "Nikkah", href: "/gallery" },
+      { label: "Mehndi", href: "/services" },
+      { label: "Walima", href: "/services" },
       { label: "Engagement", href: "/engagement" },
     ],
   },

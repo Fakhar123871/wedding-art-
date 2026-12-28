@@ -259,7 +259,7 @@ export function OverviewClient() {
             <p className="eyebrow text-gold">Quick links</p>
             <div className="mt-3 grid gap-2">
               {[
-                { href: "/gallery?category=Wedding", label: "Browse wedding designs", icon: Heart },
+                { href: "/gallery", label: "Browse wedding designs", icon: Heart },
                 { href: "/dashboard/orders", label: "View orders & receipts", icon: ShoppingBag },
                 { href: "/dashboard/profile", label: "Update your details", icon: Check },
               ].map((link) => (

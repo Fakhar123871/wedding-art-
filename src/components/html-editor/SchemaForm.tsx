@@ -210,6 +210,11 @@ function FieldRow({ field, container, idBase, fullPath, onChange }: FieldRowProp
   // text | date | time | phone | font
   const dateInvalid =
     field.type === "date" && textValue !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(textValue);
+  const mapInvalid =
+    field.path === "map" &&
+    textValue !== "" &&
+    !/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)\//i.test(textValue) &&
+    !/^https:\/\/(www\.)?google\.[a-z.]+\/maps\?/i.test(textValue);
   const inputType = field.type === "phone" ? "tel" : field.type === "font" ? "text" : field.type;
 
   return (
@@ -217,7 +222,13 @@ function FieldRow({ field, container, idBase, fullPath, onChange }: FieldRowProp
       label={field.label}
       htmlFor={id}
       optional={optional}
-      error={dateInvalid ? "Enter a valid date (YYYY-MM-DD)." : undefined}
+      error={
+        dateInvalid
+          ? "Enter a valid date (YYYY-MM-DD)."
+          : mapInvalid
+            ? "Use a valid https Google Maps link (maps.google.com / google.com/maps / maps.app.goo.gl)."
+            : undefined
+      }
     >
       <input
         id={id}

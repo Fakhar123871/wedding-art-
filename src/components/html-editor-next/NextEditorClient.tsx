@@ -315,7 +315,7 @@ export function NextEditorClient({ template }: { template: HtmlTemplateEntry }) 
         onRemove={handleRemove}
       />
     ) : (
-      <SharePanel template={template} />
+      <SharePanel template={template} draft={draft} />
     );
 
   return (

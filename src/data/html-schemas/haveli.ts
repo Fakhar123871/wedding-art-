@@ -272,6 +272,9 @@ const eventsSection: HtmlRepeatSection = {
     { type: "date", path: "date", label: "Date", group: "Events" },
     { type: "text", path: "venue", label: "Venue", group: "Events", max: 80 },
     { type: "text", path: "address", label: "Address", group: "Events", max: 120 },
+    { type: "text", path: "map", label: "Google Maps link", group: "Events", max: 500, placeholder: "https://maps.google.com/..." },
+    { type: "toggle", path: "mapEnabled", label: "Show location button", group: "Events", default: true },
+    { type: "toggle", path: "showMapEmbed", label: "Show embedded map", group: "Events", default: false },
     { type: "text", path: "dress", label: "Dress code", group: "Events", max: 80 },
     {
       type: "toggle",
@@ -334,7 +337,7 @@ const eventsSection: HtmlRepeatSection = {
     },
   ],
   // Blank structure for a newly added event (structural, not template content).
-  newItem: { kind: "", date: "", venue: "", address: "", schedule: [] },
+  newItem: { kind: "", date: "", venue: "", address: "", map: "", mapEnabled: true, showMapEmbed: false, schedule: [] },
 };
 
 const contactsSection: HtmlRepeatSection = {

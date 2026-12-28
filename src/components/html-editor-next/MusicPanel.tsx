@@ -81,6 +81,7 @@ export function MusicPanel({
   const chunksRef = useRef<Blob[]>([]);
 
   const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
 
@@ -104,6 +105,9 @@ export function MusicPanel({
       audio.load();
     }
     try {
+      audio.volume = Math.max(0, Math.min(1, Number(audioField(draft, "songVolume") ?? 0.55)));
+      audio.muted = false;
+      setMuted(false);
       await audio.play();
       setPlaying(true);
     } catch {
@@ -114,6 +118,13 @@ export function MusicPanel({
   const pause = () => {
     audioRef.current?.pause();
     setPlaying(false);
+  };
+
+  const toggleMute = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = !audio.muted;
+    setMuted(audio.muted);
   };
 
   const selectTrack = (src: string) => {
@@ -186,12 +197,12 @@ export function MusicPanel({
     <div>
       <h2 className="font-serif text-xl text-ivory">Music</h2>
       <p className="mt-1.5 text-[0.7rem] font-light leading-relaxed text-ivory/45">
-        What plays as guests read your invitation. Press play to listen.
+        Two separate audio features: Background Music and Family Voice Message. Each one is saved independently.
       </p>
 
       <audio ref={audioRef} onEnded={() => setPlaying(false)} className="hidden" />
 
-      <p className="mt-5 text-[0.52rem] uppercase tracking-[0.16em] text-ivory/35">Available tracks</p>
+      <p className="mt-5 text-[0.52rem] uppercase tracking-[0.16em] text-ivory/35">Background music ? available tracks</p>
       <ul className="mt-2 space-y-1.5">
         {musicTracks.map((track) => {
           const active = track.src === song && track.id === (activeTrack ? activeTrack.id : track.id);
@@ -228,11 +239,21 @@ export function MusicPanel({
         })}
       </ul>
 
-      <p className="mt-3 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-[0.6rem] text-ivory/50">
-        Selected: <span className="text-ivory/75">{describe(song)}</span>
-      </p>
+      <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+        <p className="text-[0.6rem] text-ivory/50">
+          Selected: <span className="text-ivory/75">{describe(song)}</span>
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => { const a=audioRef.current; if(!a) return; if(a.paused){ void play(song || ""); } else { pause(); } }} disabled={!song} className="rounded-md border border-white/15 px-2 py-1 text-[0.55rem] text-ivory/70 disabled:opacity-35">{playing ? "Pause" : "Play"}</button>
+          <button type="button" onClick={toggleMute} disabled={!song} className="rounded-md border border-white/15 px-2 py-1 text-[0.55rem] text-ivory/70 disabled:opacity-35">{muted ? "Unmute" : "Mute"}</button>
+          <label className="ml-auto flex items-center gap-2 text-[0.55rem] text-ivory/45">Volume
+            <input type="range" min={0} max={1} step={0.05} value={Number(audioField(draft, "songVolume") ?? 0.55)} onChange={(e)=>{ const v=Number(e.target.value); onField("audio.songVolume", v); if(audioRef.current){ audioRef.current.volume=v; } }} className="w-20" />
+          </label>
+        </div>
+        {song ? <button type="button" onClick={()=>{ pause(); onField("audio.song",""); }} className="mt-2 text-[0.55rem] text-[#f0b3a8]/80 underline">Remove background music</button> : null}
+      </div>
 
-      <p className="mt-5 text-[0.52rem] uppercase tracking-[0.16em] text-ivory/35">Your own music</p>
+      <p className="mt-5 text-[0.52rem] uppercase tracking-[0.16em] text-ivory/35">Background music ? upload your own</p>
       <input
         ref={songInputRef}
         type="file"
@@ -252,7 +273,7 @@ export function MusicPanel({
         Upload a song (MP3, WAV, OGG, M4A, WEBM · max 1 MB)
       </button>
 
-      <p className="mt-5 text-[0.52rem] uppercase tracking-[0.16em] text-ivory/35">When the music starts</p>
+      <p className="mt-5 text-[0.52rem] uppercase tracking-[0.16em] text-ivory/35">Background music settings</p>
       <div className="mt-2">
         <SettingsForm
           schema={{ sections: [{ kind: "fields", group: "Music", fields: musicFields }] }}
@@ -266,10 +287,14 @@ export function MusicPanel({
         </p>
       </div>
 
-      <p className="mt-5 text-[0.52rem] uppercase tracking-[0.16em] text-ivory/35">Voice message</p>
-      <p className="mt-1 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-[0.6rem] text-ivory/50">
-        Selected: <span className="text-ivory/75">{describe(voice)}</span>
-      </p>
+      <p className="mt-5 text-[0.52rem] uppercase tracking-[0.16em] text-ivory/35">Family voice message (separate)</p>
+      <div className="mt-1 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+        <p className="text-[0.6rem] text-ivory/50">Selected: <span className="text-ivory/75">{describe(voice)}</span></p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => { if(!voice) return; const au=audioRef.current; if(!au) return; const same = au.src === new URL(voice, window.location.href).href; if(same && !au.paused){ pause(); } else { void play(voice); } }} disabled={!voice} className="rounded-md border border-white/15 px-2 py-1 text-[0.55rem] text-ivory/70 disabled:opacity-35">Preview / Pause</button>
+          {voice ? <button type="button" onClick={()=>{ const au=audioRef.current; if(au && voice && au.src===new URL(voice, window.location.href).href) pause(); onField("audio.voice",""); }} className="text-[0.55rem] text-[#f0b3a8]/80 underline">Remove voice message</button> : null}
+        </div>
+      </div>
       <input
         ref={voiceInputRef}
         type="file"

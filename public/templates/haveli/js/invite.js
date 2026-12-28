@@ -1,4 +1,4 @@
-/* Haveli engine: data/invitation.js + js/art.js + js/audio.js = poora card */
+﻿/* Haveli engine: data/invitation.js + js/art.js + js/audio.js = poora card */
 (function () {
   'use strict';
   var C = window.INVITATION || {}, ART = window.INVITE_ART;
@@ -46,12 +46,8 @@
   var P = [];
   var emblem = function (key) { return '<span class="emblem em-' + key + '"><img src="art/em-' + key + '.svg" alt="" loading="lazy"></span>'; };
   var page = function (inner, cls, art) { P.push('<section class="pg"><div class="card"><div class="arch">' + ART.arch + '</div><div class="ct ' + (cls || '') + '">' + (art ? emblem(art) : '') + inner + '</div></div>@NEXT@</section>'); };
-  var hero = function (inner) { P.push('<section class="pg hero"><div class="ct">' + inner + '</div>@NEXT@</section>'); };
 
   var firstPath = cp.brideFirst ? 'couple.bride' : 'couple.groom', secondPath = cp.brideFirst ? 'couple.groom' : 'couple.bride';
-  hero((guest ? '<p class="greet">Dear ' + esc(guest) + '</p>' : '<p class="k">' + esc(occ) + ' invitation</p>') +
-    '<p class="nm gold write" data-ia-field="' + firstPath + '">' + esc(first) + '</p><p class="and">and</p><p class="nm gold write w2" data-ia-field="' + secondPath + '">' + esc(second) + '</p>' + sprig +
-    (mainEvent ? '<p class="k">' + esc(fdate(mainEvent.date)) + '</p>' : ''));
 
   if (C.message) page('<p class="k">With love</p>' + sprig + '<p class="it" data-ia-field="message">' + esc(C.message) + '</p>' + sprig, '', 'message');
 
@@ -74,12 +70,32 @@
     var sch = (e.schedule && e.schedule.length ? e.schedule : [{ time: e.time, label: 'Arrival' }]).filter(function (s) { return s.time || s.label; });
     var schAttr = (e.schedule && e.schedule.length) ? function (j, key) { return ' data-ia-field="' + ev + '.schedule[' + j + '].' + key + '"'; } : function () { return ''; };
     page('<h2 class="fn" data-ia-field="' + ev + '.kind">' + esc(e.kind) + '</h2>' +
-      (e.reveal ? '<div class="rv" role="button" tabindex="0" aria-label="Tap to see the date">' + dateHtml + '<span>Tap here to see the date</span></div>' : dateHtml) +
+      (e.reveal ? '<div class="rv" role="button" tabindex="0" aria-label="Scratch or tap to see the date">' + dateHtml +
+        '<div class="rv-heart"><canvas class="rv-canvas" aria-hidden="true"></canvas><span class="rv-label" aria-hidden="true">SCRATCH<br>TO REVEAL</span></div></div>' +
+        '<p class="rv-tap"><button type="button" class="rv-tap-btn">Or tap here to see the date</button></p>' : dateHtml) +
       '<ul class="sch">' + sch.map(function (s, j) { return '<li><b' + schAttr(j, 'time') + '>' + esc(ftime(s.time)) + '</b><span' + schAttr(j, 'label') + '>' + esc(s.label) + '</span></li>'; }).join('') + '</ul>' +
       '<p class="big" style="font-size:21px" data-ia-field="' + ev + '.venue">' + esc(e.venue) + '</p><p class="sm" data-ia-field="' + ev + '.address">' + esc(e.address) + '</p>' +
       (e.dress ? '<p class="sm" data-ia-field="' + ev + '.dress"><i>Dress:</i> ' + esc(e.dress) + '</p>' : '') +
-      '<div class="lks">' + (place ? '<a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + qq + '">Get directions</a>' : '') +
-      (cal ? '<a class="lk" target="_blank" rel="noopener" href="' + cal + '">Add to calendar</a>' : '') + '</div>' +
+      '<div class="lks">' + (function(){
+    var mapEnabled = e.mapEnabled !== false;
+    var rawMap = (typeof e.map==="string") ? e.map.trim() : "";
+    var safeMap = /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)\//i.test(rawMap) || /^https:\/\/(www\.)?google\.[a-z.]+\/maps\?/i.test(rawMap) ? rawMap : "";
+    var mapHref = safeMap || (place ? "https://www.google.com/maps/search/?api=1&query=" + qq : "");
+    var mapBtn = (mapEnabled && mapHref) ? '<a class="lk" target="_blank" rel="noopener noreferrer" href="'+mapHref.replace(/"/g,"&quot;")+'">Get directions</a>' : '';
+    var mapEmbed = '';
+    if (mapEnabled && e.showMapEmbed) {
+      var embSrc = '';
+      if (safeMap && /https:\/\/(www\.)?google\.[a-z.]+\/maps/i.test(safeMap)) {
+        embSrc = safeMap.indexOf('output=embed')>-1 ? safeMap : (safeMap + (safeMap.indexOf('?')>-1 ? '&' : '?') + 'output=embed');
+      } else if (!safeMap && place) {
+        embSrc = "https://www.google.com/maps?q=" + qq + "&output=embed";
+      }
+      if (embSrc && /^https:\/\/(www\.)?google\.[a-z.]+\//i.test(embSrc)) mapEmbed = '<div class="map-embed" style="margin:10px 0 0;border-radius:10px;overflow:hidden"><iframe title="Event location map" src="'+embSrc.replace(/"/g,'&quot;')+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:210px;border:0;display:block"></iframe></div>';
+    }
+    window.__ia_lastMapEmbed = mapEmbed;
+    return mapBtn;
+  })() +
+      (cal ? '<a class="lk" target="_blank" rel="noopener" href="' + cal + '">Add to calendar</a>' : '') + '</div>' + ((window.__ia_lastMapEmbed)||"") +
       '<p class="when">' + esc(inDays(e.date)) + '</p>', '', art);
   });
 
@@ -125,9 +141,23 @@
   deck.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-next]');
     if (b) { deck.scrollTo({ top: deck.clientHeight * +b.dataset.next, behavior: reduced ? 'auto' : 'smooth' }); return; }
-    var rv = ev.target.closest('.rv'); if (rv) rv.classList.add('open');
+    var tap = ev.target.closest && ev.target.closest('.rv-tap-btn');
+    if (tap) {
+      var box = tap.parentElement && tap.parentElement.previousElementSibling;
+      if (box && box.classList.contains('rv')) {
+        if (window.__haveliReveal) window.__haveliReveal(box); else box.classList.add('open');
+      }
+      return;
+    }
+    if (ev.target.closest && ev.target.closest('.rv-heart')) return; // scratch engine handles this
   });
-  deck.addEventListener('keydown', function (ev) { var rv = ev.target.closest && ev.target.closest('.rv'); if (rv && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); rv.classList.add('open'); } });
+  deck.addEventListener('keydown', function (ev) {
+    var rv = ev.target.closest && ev.target.closest('.rv');
+    if (rv && (ev.key === 'Enter' || ev.key === ' ')) {
+      ev.preventDefault();
+      if (window.__haveliReveal) window.__haveliReveal(rv); else rv.classList.add('open');
+    }
+  });
 
   /* ---------- countdown ---------- */
   var target = mainEvent ? at(mainEvent) : null;
@@ -235,22 +265,33 @@
     if (started) return; started = true;
     audio.playSong();                                  // tap ke andar hi: browser awaaz allow karta hai
     var video = $('openingTrailer');
-    var useTrailer = video && !fast && !reduced && typeof video.play === 'function';
+    var useTrailer = video && !fast && !reduced && typeof video.play === 'function' && !!(video.currentSrc || video.getAttribute('src'));
     if (useTrailer) {
-      // The template's own trailer plays once, then the gold names appear
-      // over its last frame before the invitation is revealed.
+      // Trailer plays once, then stops. Names reveal, then invitation opens.
       inv.classList.add('trailer');
       var finished = false;
       var finish = function () {
         if (finished) return; finished = true;
+        video.removeEventListener('error', finish);
         video.removeEventListener('ended', finish);
-        inv.classList.add('s1');
-        setTimeout(function () { inv.classList.add('opened'); gate.hidden = true; }, 2200);
+        try { video.removeEventListener('timeupdate', onTime); } catch (e) {}
+        try { video.pause(); } catch (e) {}
+        inv.classList.add('video-done', 'names-show', 's1');
+        // Names show over frozen final frame, then transition to invitation content (no door animation).
+        setTimeout(function () {
+          inv.classList.remove('trailer');
+          inv.classList.add('opened');
+          if (typeof gate !== 'undefined' && gate) gate.hidden = true;
+        }, 2600);
       };
+      var onTime = function () { if (video.duration && video.currentTime >= video.duration - 0.25) finish(); };
+      video.addEventListener('timeupdate', onTime);
+      video.addEventListener('error', finish);
       video.addEventListener('ended', finish);
-      setTimeout(finish, 12000);                        // safety net: never trap the guest
+      setTimeout(finish, 30000);
+      setTimeout(function stalledStart(){ if(!finished && video.paused && video.currentTime === 0) finish(); }, 4000);                        // safety net: never trap the guest
       var played = video.play();
-      if (played && played.catch) played.catch(function () { inv.classList.remove('trailer'); finish(); });
+      if (played && played.catch) played.catch(function () { inv.classList.remove('trailer'); inv.classList.remove('video-done'); reveal(fast); });
     } else {
       reveal(fast);
     }
@@ -266,7 +307,7 @@
   (function () {
     var nr = $('namesReveal'), cp = C.couple || {};
     if (!nr) return;
-    var bride = cp.brideFull || cp.bride || '', groom = cp.groomFull || cp.groom || '';
+    var bride = cp.bride || cp.brideFull || '', groom = cp.groom || cp.groomFull || '';
     if (!bride && !groom) { nr.hidden = true; return; }
     $('nameFirst').textContent = cp.brideFirst ? bride : groom;
     $('nameSecond').textContent = cp.brideFirst ? groom : bride;
@@ -283,6 +324,7 @@
       window.parent.postMessage({ type: 'ia:edit', path: el.getAttribute('data-ia-field') }, '*');
     }, true);
   }
+
 
   if (location.hash === '#open') open(true);           // admin preview
   var jump = /^#page(\d+)$/.exec(location.hash);       // editor preview: #page3 = teesra page

@@ -190,7 +190,7 @@ export function buildCommonV1Schema(data: JsonObject): HtmlTemplateSchema {
     newItem: { time: "", label: "" },
     minItems: 0,
   };
-  const newEvent: JsonObject = { kind: "", date: "", venue: "", address: "", dress: "" };
+  const newEvent: JsonObject = { kind: "", date: "", venue: "", address: "", map: "", mapEnabled: true, showMapEmbed: false, dress: "" };
   if (hasEventTime) newEvent.time = "";
   if (hasSchedule) newEvent.schedule = [];
   sections.push({
@@ -206,6 +206,9 @@ export function buildCommonV1Schema(data: JsonObject): HtmlTemplateSchema {
       ...(hasEventTime ? [{ type: "time" as const, path: "time", label: "Time", group: "Events" }] : []),
       { type: "text", path: "venue", label: "Venue", group: "Events", max: 80 },
       { type: "text", path: "address", label: "Address", group: "Events", max: 120 },
+      { type: "text", path: "map", label: "Google Maps link", group: "Events", max: 500, placeholder: "https://maps.google.com/..." },
+      { type: "toggle", path: "mapEnabled", label: "Show location button", group: "Events", default: true },
+      { type: "toggle", path: "showMapEmbed", label: "Show embedded map", group: "Events", default: false },
       { type: "text", path: "dress", label: "Dress code", group: "Events", max: 80 },
       { type: "toggle", path: "reveal", label: "Hide the date behind “tap to reveal”", group: "Events" },
     ],

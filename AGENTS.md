@@ -89,12 +89,14 @@ If `next dev` is needed for debugging, run it through the scripts above.
 - Public routes:
   - `/signature` — reference-inspired design gallery
   - `/signature/[id]` — full-screen live invitation in an iframe
+  - `/signature/live/[id]` — same invitation opened from a card: desktop centres it in a phone-shaped frame on the dark stage, mobile is full screen
 - `/signature` header uses a reference-inspired variant of `SiteHeader` (5 nav items, aligned 1116px content, burgundy “Create an invitation” pill).
 - Gallery cards are single white cards with a thin border: soft-background stage on top (closed-cover phone left, opened-card scene right at equal height), then title, category, price and two equal buttons.
 - The `/signature` collection header has the heading “Choose the invitation that feels like yours.” + “Hover over a design to watch it open.” on the left and three pill filters (All / Weddings / Engagements) on the right. Weddings = every category except Engagement; Engagements = Engagement only. There is no search bar and no old category pills.
-- The grid is 3 columns desktop, 2 tablet, 1 mobile. The card media is one link to `/signature/<id>`; hovering or keyboard-focusing plays a short muted, looped portrait `trailer.mp4` inside the phone screen; leaving pauses and resets it to the cover. A small “Live” badge appears while playing.
-- Each card shows title, category and price: struck-through `Rs 4,999` beside the current `Rs 2,999` (same on every Signature design). Buttons: Preview (outline → `/signature/<id>`) and Use this design (filled pine → `/contact?design=<id>`).
+- The grid is 3 columns desktop, 2 tablet, 1 mobile. The card media is one link to `/signature/live/<id>`; hovering or keyboard-focusing plays a short muted, looped portrait `trailer.mp4` inside the phone screen; leaving pauses and resets it to the cover. A small “Live” badge appears while playing.
+- Each card shows title, category and price: struck-through `Rs 4,999` beside the current `Rs 2,999` (same on every Signature design). Buttons: Preview (outline → `/signature/live/<id>`) and Use this design (filled pine → `/contact?design=<id>`).
 - Clicking a card opens the live invitation. Music starts on tap where audio is supported.
+- **Opening cover (all 15 `trailer.mp4` templates):** one shared implementation in `public/templates/shared/video-opening.css` + `video-opening.js`, injected by every template's `index.html`. It shows a full-screen cover (first-frame `poster.jpg`, “WEDDING INVITATION”, pulsing cream ring, script “Tap to open your invitation”), never autoplays, and starts the template's own video from frame 0 with sound on a real tap inside the template (so sound works in the iframe); video end → template's names reveal → invitation content. On video failure or `prefers-reduced-motion` the invitation content opens directly. `faakhta` and `aasmani` have no video and are untouched.
 - The homepage hero now uses the same live designs inside a three-phone carousel; arrows cycle through all 17 designs, the carousel auto-advances every 7 seconds, the centre phone auto-plays its trailer and side phones play theirs on hover.
 - The homepage “Designs our couples return to” section uses the Signature cards, not the Atelier CSS covers.
 - The **Mor Mahal** builder is included as the 17th design (live builder).
@@ -130,6 +132,7 @@ If `next dev` is needed for debugging, run it through the scripts above.
 | `/editor/[id]` | Atelier studio editor |
 | `/signature` | Live Signature collection (17 designs) |
 | `/signature/[id]` | Full-screen live Signature invitation |
+| `/signature/live/[id]` | Full-screen live viewer (desktop phone frame, mobile full screen) — target of every Signature card |
 | `/login`, `/signup` | Mock auth |
 | `/pricing` | Plans, comparison, FAQ |
 | `/checkout?template=id` | Mock checkout |
@@ -245,9 +248,9 @@ Rules:
 - Use `/templates/<id>/card-scene.png` in the opened card.
 - Play `/templates/<id>/trailer.mp4` inside the phone screen on hover or keyboard focus (muted, looped, playsInline, preload none); pause and reset on leave/blur. Respect `prefers-reduced-motion`.
 - Use a 7/6 stage with equal-height phone and scene: shared `height: 60cqi`, phone `width: 28.4cqi`, scene `width: 33.75cqi` (inside `container-type: inline-size`).
-- Render one white rounded card (`.sig-card__frame`, thin border, overflow hidden). The media (`.sig-card__media`) is the only link to `/signature/<id>`; the title is not a link.
+- Render one white rounded card (`.sig-card__frame`, thin border, overflow hidden). The media (`.sig-card__media`) is the only link to `/signature/live/<id>`; the title is not a link.
 - Card body (`.sig-card__body`): title (`.sig-card__title`), category (`.sig-card__meta`), price (`.sig-card__price`) = struck-through `.sig-card__price-was` “Rs 4,999” + `.sig-card__price-now` “Rs 2,999” in pine `#123a35`.
-- Two equal buttons (`.sig-card__actions`, 1fr/1fr): Preview (`.sig-card__btn--outline`) → `/signature/<id>`; Use this design (`.sig-card__btn--fill`, pine) → `/contact?design=<id>`.
+- Two equal buttons (`.sig-card__actions`, 1fr/1fr): Preview (`.sig-card__btn--outline`) → `/signature/live/<id>`; Use this design (`.sig-card__btn--fill`, pine) → `/contact?design=<id>`.
 - Hover: card lifts -6px, phone rises, scene moves forward, small “Live” badge appears.
 
 CSS classes: `.sig-card__*` and `.jaali-pattern` in `globals.css`.
@@ -302,6 +305,30 @@ Then verify:
 Visual QA can be done with the terminal browser tool or a temporary `playwright-core` install using the system Chrome. Remove temporary QA scripts/dependencies afterwards.
 
 ## 13. Recent Change Log
+
+### 2026-12-26
+- **Full-screen opening cover for all 15 `trailer.mp4` templates** (`alamgiri, anguthi, dholki, genda, haveli, hina, jashn, jharokha, mayun, mehtab, mehtab-mahal, palace-garden, shalimar, wazir-khan, wisteria`; `faakhta`/`aasmani` untouched) — one implementation, no per-template copies:
+  - `public/templates/shared/video-opening.css` + `video-opening.js` (new): builds `#voCover` — first-frame poster (`object-fit: cover`), top-centre “WEDDING INVITATION” (Cinzel, uppercase, wide-spaced cream), thin cream ring with a soft repeating pulse, “Tap to open your invitation” in Great Vibes, top/bottom gradient scrim, small loader while the video buffers. Never autoplays; `prefers-reduced-motion` skips straight to the invitation content; video `error` opens the content directly; keyboard (Enter/Space) and `role="button"` supported.
+  - Tap runs inside the template (so sound is allowed even in the viewer iframe): unmutes, rewinds to frame 0, `video.play()`, then forwards to the template's own `#gate`/`#cover` open control — each template's own end handling still runs (frozen final frame → couple names → `.opened` content). Deep links `#open` and `#pageN` skip the cover.
+  - Removed the superseded auto-start/play-button pass (`#videoPlayBtn`, `initVideoMode()`) from all 15 `index.html` + `js/invite.js`.
+  - `poster.jpg` (first frame of each template's own `trailer.mp4`, 720×1280) generated for all 15 via a one-off browser canvas capture; the capture script and receiver were deleted afterwards.
+  - Note: 14 of the 15 supplied trailers have **no audio track** (verified in-browser: `webkitAudioDecodedByteCount` stays 0); only `wisteria` decodes audio (131 KB). The cover still unmutes in every case, and each template's own song starts on the same tap.
+- **Cards now open the live viewer**: `SignatureCard` media, title-card link and Preview → `/signature/live/<id>` (was `/signature/<id>`); “Use this design” unchanged. `SignatureLiveViewer` now centres a 9:16 rounded phone frame on the dark stage from `md:` up and stays full screen below it.
+- **Viewer veil race fix**: the loading overlay never cleared when the iframe finished loading before hydration attached `onLoad` (it blocked every tap on the cover). The viewer now also checks `iframe.contentDocument.readyState` on mount and clears after 5 s regardless.
+- Verified: `npx tsc --noEmit` (0), `npm run build` (0, all routes incl. `/signature/live/[id]`), `npm run lint` (only the 4 pre-existing `no-html-link-for-pages` errors). Browser-tested all 15 templates end to end (cover → tap → video with `muted:false` → names at opacity 1 → content), plus the viewer at 390 and 1440, a real card click, `/signature/<id>`, `/editor/html/haveli/preview` (poster resolves through `<base>`), and the video-error fallback.
+
+### 2026-12-25
+- **HTML editor linked from every Signature card/detail page** (was Haveli-only):
+  - New dependency-free helper `src/data/html-editor-ids.ts` (`hasHtmlEditor(id)`) so client card/detail bundles don't pull schemas/defaults JSON.
+  - `SignatureCard` and `SignatureDetail` "Use this design" now point to `/editor/html/<id>` for all 16 schema-driven templates; Mor Mahal keeps `/contact?design=mor-mahal` (live builder, no schema).
+  - `html-templates.ts` now asserts both lists match at build time (missing/stale id throws).
+- Template opening (all 16): page auto-starts the muted `trailer.mp4`; video pauses at end and couple names reveal over the paused frame; invitation content opens next (`.opened` fades the video). Cover/gate markup kept for skip/reduced-motion fallbacks.
+- Removed `public/templates/haveli/images/haveli-bg.png` (unreferenced after the `USER_BG_IMAGE` content-card backgrounds were removed); no code refs, no failed requests.
+- Removed the `card-scene.png` display from `SignatureCard` and `Hero.tsx` (Hero phone now uses `card-cover.png`); files not deleted.
+- Verified: `npx tsc --noEmit`, `npm run lint`, `npm run build` (149 routes, 16 `/editor/html/*`), `npm run test:templates` 16/16, `haveli-editor-smoke` 14/14, `haveli-viewport-smoke` 7/7; browser-checked gallery links (16 editor + 1 contact), detail CTA, `/editor/html/shalimar` + `/editor/html/faakhta` load with preview, click-to-edit posts `ia:edit`.
+- **Palace Garden integrated** (18th live design): the single-file `palace-garden.html` was split into the standard `public/templates/palace-garden/` layout (`css/invite.css`, `data/invitation.js`, `js/art.js`, `js/invite.js` with the shared auto-start marker, `trailer.mp4` decoded from the inline base64); sample demo data filled (Ahmed & Maryam, 2027 dates); `cover.png` / `card-cover.png` / `card-scene.png` generated at the shared card dimensions; `signature.ts` entry (Wedding, `featured: false`, appended before Mor Mahal), `html-editor-ids.ts` + `npm run templates:defaults` for `defaults/palace-garden.json`. Verified 200: `/signature/palace-garden`, `/editor/html/palace-garden`, preview route, live template files; build grew to 153 routes / 17 editor templates.
+- **Signature cards back to the reference style** (all 18 cards): the `card-scene.png` name card sits beside the phone inside `.sig-card__stage` again (the scene span had been left outside the stage); the trailer plays once in view, stops on its last frame and a couple-names plate (`groom & bride`, tone-tinted dark, `.sig-card__names`) fades onto the phone; haveli/anguthi (user-deleted card images) fall back to names/title plates through `onError` so no broken images render; `SignatureDetail`'s cover thumb got the same fallback.
+- **Preview fix — video kept covering the opened invitation** (the "video plays, names appear, then nothing" report): in 16 `invite.css` files `.video-done .opening-trailer{opacity:1}` sat AFTER `.opened .opening-trailer{opacity:0}`; equal specificity meant the later rule won whenever both classes were on `#inv`, so the frozen trailer never faded. Moved the video-done line before the opened line in alamgiri, anguthi, dholki, faakhta, genda, hina, jashn, jharokha, lifafa, mayun, mehtab, mehtab-mahal, palace-garden, shalimar, wazir-khan, wisteria (haveli has no video-done rule — the working reference). Verified: cascade test 17/17 (opacity 1 during the names phase, 0 when opened), real end-to-end flows on `/signature/wazir-khan` (Bilal & Amina full invitation) and palace-garden (Ahmed & Maryam, 10 scrollable pages), `npm run test:templates` 17/17 PASS.
 
 ### 2026-12-21
 - Redesigned the Signature collection on `/signature` (shared `SignatureCard`, so the homepage section changed too):

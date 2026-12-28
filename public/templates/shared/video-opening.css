@@ -1,0 +1,221 @@
+﻿/* =====================================================================
+   Shared opening cover for EVERY video template (trailer.mp4 templates).
+   ONE implementation lives here — templates never copy this markup or
+   these rules. Each template only supplies its own trailer.mp4 and its
+   own first-frame poster (poster.jpg, next to the video).
+
+   Flow this file supports:
+     cover (poster still)  --tap-->  video plays from frame 0 with sound
+                     --video ends-->  names over the frozen final frame
+                     --then-->        invitation content (template's own)
+
+   The template keeps its own video, its own names reveal and its own
+   invitation content; only the opening cover is standardised.
+   ===================================================================== */
+
+/* ---------------- the video is the first visual once cover leaves ---------------- */
+.inv.video-mode .opening-trailer {
+  opacity: 1 !important;
+  z-index: 7;
+  background: #000;
+  object-fit: cover;
+  pointer-events: none;
+}
+.inv.video-mode.video-done .opening-trailer,
+.inv.video-mode.names-show .opening-trailer {
+  opacity: 1 !important; /* frozen final frame stays behind the names */
+}
+.inv.video-mode.opened .opening-trailer {
+  opacity: 0 !important;
+  transition: opacity .8s ease !important;
+  pointer-events: none;
+}
+
+/* ---------------- hide decorative door/gate art while cover or video is on ---------------- */
+.inv.video-mode .gate,
+.inv.video-mode .cover .orn,
+.inv.video-mode .cover .arch,
+.inv.video-mode .cover .door,
+.inv.video-mode .cover .doors,
+.inv.video-mode .cover .panel,
+.inv.video-mode .cover .motif,
+.inv.video-mode .kick,
+.inv.video-mode .tap,
+.inv.video-mode .skip {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  animation: none !important;
+}
+.inv.video-mode .cover { background: transparent !important; }
+.inv.video-mode .cover::before,
+.inv.video-mode .cover::after { opacity: 0 !important; }
+
+/* Door transforms must never run in video mode (names use s1/s2). */
+.inv.video-mode.s1 .gate *,
+.inv.video-mode.s2 .gate * {
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+.inv.video-mode.s1 .gate,
+.inv.video-mode.s2 .gate {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ============================== THE COVER ============================== */
+.vo-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(24px, 5.5vh, 46px) 22px clamp(30px, 7vh, 54px);
+  margin: 0;
+  background: #100c0a;
+  cursor: pointer;
+  outline: none;
+  opacity: 1;
+  transition: opacity .65s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.vo-cover.is-out {
+  opacity: 0;
+  pointer-events: none;
+}
+.vo-cover:focus-visible {
+  box-shadow: inset 0 0 0 3px rgba(247, 238, 221, .75);
+}
+
+/* poster = first frame of this template's own video */
+.vo-cover__img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* keeps top + bottom copy readable over any frame */
+.vo-cover__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 6, 5, .62) 0%,
+    rgba(8, 6, 5, .18) 22%,
+    rgba(8, 6, 5, 0) 44%,
+    rgba(8, 6, 5, .14) 66%,
+    rgba(8, 6, 5, .68) 100%
+  );
+}
+
+.vo-cover__top {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-family: "Cinzel", Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  font-size: clamp(10px, 2.9vw, 12.5px);
+  line-height: 1.5;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #f7eedd;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .65);
+}
+
+.vo-cover__bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* thin cream circle with a soft repeating pulse */
+.vo-cover__ring {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(247, 238, 221, .82);
+  box-shadow: 0 0 14px rgba(247, 238, 221, .22),
+    inset 0 0 10px rgba(247, 238, 221, .12);
+}
+.vo-cover__ring::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(247, 238, 221, .6);
+  animation: voPulse 2.4s ease-out infinite;
+}
+@keyframes voPulse {
+  0% { transform: scale(1); opacity: .8; }
+  70% { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+.vo-cover__tap {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-family: "Great Vibes", "Segoe Script", cursive;
+  font-weight: 400;
+  font-size: clamp(21px, 5.6vw, 27px);
+  line-height: 1.3;
+  text-align: center;
+  color: #f7eedd;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, .65);
+}
+
+/* small loader shown only while the video is still loading after a tap */
+.vo-cover__loader {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  border: 2px solid rgba(247, 238, 221, .28);
+  border-top-color: rgba(247, 238, 221, .92);
+  animation: voSpin .8s linear infinite;
+}
+.vo-cover__loader[hidden] { display: none; }
+@keyframes voSpin { to { transform: rotate(360deg); } }
+
+/* reduced motion: no pulse, no spin, short fade */
+@media (prefers-reduced-motion: reduce) {
+  .vo-cover { transition-duration: .15s; }
+  .vo-cover__ring::after { animation: none; opacity: .4; }
+  .vo-cover__loader { animation-duration: 1.8s; }
+}
+
+/* ================= gold couple names over the frozen final frame ================= */
+.inv.video-mode .names-reveal { z-index: 10; }
+.inv.video-mode .names-reveal .names-n {
+  background: linear-gradient(180deg, #fff7cf 0%, #f2d98a 28%, #d4a84a 52%, #f6e3a0 72%, #c9962f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .55)) drop-shadow(0 0 18px rgba(212, 168, 74, .25));
+}
+.inv.video-mode .names-reveal .names-k,
+.inv.video-mode .names-reveal .names-and {
+  color: #ecd48f !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .55), 0 0 18px rgba(212, 168, 74, .2) !important;
+}
+.inv.video-mode .names-reveal .names-glow { opacity: .9; }

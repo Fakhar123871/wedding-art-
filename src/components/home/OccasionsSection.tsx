@@ -9,7 +9,7 @@ const primaryOccasions = [
     name: "Wedding",
     title: "Wedding invitations",
     copy: "The ceremony, the reception, and every function in between.",
-    href: "/gallery?category=Wedding",
+    href: "/gallery",
   },
   {
     name: "Engagement",
@@ -94,7 +94,7 @@ export function OccasionsSection() {
             {moreOccasions.map((name) => (
               <Link
                 key={name}
-                href={`/gallery?category=${name}`}
+                href="/gallery"
                 className="rounded-full border border-ink/15 px-3.5 py-1.5 text-[0.62rem] uppercase tracking-[0.1em] text-stone transition hover:border-gold hover:text-gold-deep"
               >
                 {name}

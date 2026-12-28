@@ -1,24 +1,26 @@
-/* Mayun - Yellow silk dupattas with gota and mirror work open on a mayun of brass bowls of ubtan, turmeric and rose petals under a marigold and jasmine canopy, before a yellow silk backdrop.
-   Rang badalne hon to sirf neeche :root ke variables badlein. */
-:root{--ivory:#fffaf0;--card1:#ffffff;--card3:#fbecc4;--ink:#3a1e06;--mute:#7a5a3a;--gold:#b8800a;--goldl:#e8c06a;--wine:#9a3a08;--night:#c88200;--stage:radial-gradient(ellipse at 50% 100%,#ffd23a,#c88200 60%,#5a3a00);--veil:linear-gradient(#5a3a0011,#5a3a0044);--hero:#6a2a06;--heroshadow:0 1px 0 #fff6;--namegrad:linear-gradient(180deg,#b8461a 0%,#8a2a0a 50%,#6a1e06 80%,#a8401a 100%);--nameshadow:drop-shadow(0 1px 0 #fff8);--btnbg:#8a3a0ad0;--covertext:#fff8e8;--covershadow:0 1px 6px #5a2a00;--herospr:#8a3a0a}
+/* Mayun - redesigned to use images/mayun.jpg as the primary background artwork.
+   Rang/overlay badalne hon to sirf neeche :root ke variables badlein. */
+:root{--ivory:#fffaf0;--card1:#fffaf0f2;--card3:#fff3d8ee;--ink:#3a1e06;--mute:#6f4a24;--gold:#b07a12;--goldl:#e8c06a;--wine:#7a2f10;--night:#8a5a12;--stage:radial-gradient(ellipse at 50% 100%,#f2d37a,#b07a12 60%,#5a3a00);--veil:linear-gradient(180deg,rgba(58,30,6,.10),rgba(58,30,6,.18));--hero:#6a2a06;--heroshadow:0 1px 0 #fff6;--namegrad:linear-gradient(180deg,#b8461a 0%,#8a2a0a 50%,#6a1e06 80%,#a8401a 100%);--nameshadow:drop-shadow(0 1px 0 #fff8);--btnbg:#fff7e6e8;--covertext:#fff8e8;--covershadow:0 1px 6px #5a2a00;--herospr:#8a3a0a;--panel:rgba(255,250,240,.86);--panel-border:rgba(176,122,18,.45)}
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--night);color:var(--ink);font:18px/1.45 "Cormorant Garamond",Georgia,serif;overflow:hidden}
 button{font:inherit;color:inherit}
 .stage{height:100%;display:grid;place-items:center;padding:20px;background:var(--stage)}
-.inv{position:relative;width:min(430px,100%);height:min(900px,calc(100dvh - 40px));border-radius:30px;overflow:hidden;background:var(--night);box-shadow:0 40px 90px -30px #000,0 0 0 1px #e8c06a33;isolation:isolate}
+.inv{position:relative;width:min(430px,100%);height:min(900px,calc(100dvh - 40px));border-radius:30px;overflow:hidden;background:#8a5a12;box-shadow:0 40px 90px -30px #000,0 0 0 1px #e8c06a33;isolation:isolate}
 /* ---------- pages ---------- */
 .deck{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;opacity:0;transform:scale(.94);transition:opacity 1s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .deck::-webkit-scrollbar{display:none}
 .opened .deck{opacity:1;transform:none}
-.pg{position:relative;height:100%;scroll-snap-align:start;padding:12px}
-.card{position:relative;height:100%;border-radius:8px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,var(--card1) 0%,var(--ivory) 55%,var(--card3) 100%);box-shadow:0 18px 40px -18px #000a,inset 0 0 0 1px #fff8}
-.card::before{content:"";position:absolute;inset:10px;border:1px solid #b8893e99;border-radius:4px;pointer-events:none;z-index:1}
-.card::after{content:"";position:absolute;inset:15px;border:.5px solid #b8893e55;border-radius:2px;pointer-events:none;z-index:1}
+.pg{position:relative;height:100%;scroll-snap-align:start;padding:14px;background:transparent}
+/* Content panel sits inside the mayun image frame; image remains visible behind. */
+.card{position:relative;height:100%;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,rgba(255,251,242,.42) 0%,rgba(255,246,220,.30) 100%);box-shadow:0 18px 40px -18px #0006,inset 0 0 0 1px #fff6;backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
+.card::before{content:"";position:absolute;inset:10px;border:1px solid #b8893e88;border-radius:8px;pointer-events:none;z-index:1}
+.card::after{content:"";position:absolute;inset:15px;border:.5px solid #b8893e55;border-radius:6px;pointer-events:none;z-index:1}
 .arch{position:absolute;left:0;right:0;top:0;pointer-events:none}
 .arch svg{display:block;width:100%;height:auto}
-.ct{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:clamp(96px,26%,150px) 34px 58px}
+.ct{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:clamp(72px,18%,118px) 28px 56px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;text-shadow:0 1px 10px rgba(255,248,232,.35)}
+.ct::-webkit-scrollbar{display:none}
 .ct.top{justify-content:flex-start}
 .k{font:500 12.5px/1.3 Cinzel,serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:0}
 .nm{font:600 clamp(34px,10.5vw,46px)/1.05 Cinzel,serif;letter-spacing:.06em;color:var(--wine);margin:0}
@@ -129,10 +131,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .toast.show{opacity:1;transform:none}
 
 /* ---------- cards over the scene ---------- */
-.pg{padding:14px}
-.pg:not(.hero){background:var(--veil)}
-.hero::before{content:"";position:absolute;inset:0;background:var(--heroveil,none);pointer-events:none}
-.hero .ct{justify-content:flex-start;padding:calc(84px + 3%) 30px 0;gap:6px}
+.pg{padding:18px 14px}
+.pg:not(.hero){background:transparent}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,248,232,.08) 0%,rgba(58,30,6,.10) 100%);pointer-events:none}
+.hero .ct{justify-content:flex-start;padding:calc(84px + 4%) 30px 40px;gap:6px}
 .hero .k,.hero .greet,.hero .and{color:var(--hero);text-shadow:var(--heroshadow)}
 .gold{background:var(--namegrad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:var(--nameshadow)}
 .hero .nm{font-size:clamp(38px,12vw,52px);letter-spacing:.07em}
@@ -152,8 +154,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .st-ticket .hero .ct{padding-top:calc(84px + 3%)}
 
 /* ---------- the scene behind the cover ---------- */
-.world{position:absolute;inset:0;z-index:0;transform:scale(var(--wz,1.28));transform-origin:var(--wo,50% 58%);transition:transform 2.6s cubic-bezier(.2,.6,.2,1)}
-.world svg,.gate svg{display:block;width:100%;height:100%}
+.world{position:absolute;inset:0;z-index:0;transform:scale(var(--wz,1));transform-origin:var(--wo,50% 50%);transition:transform 2.6s cubic-bezier(.2,.6,.2,1)}
+.world svg,.gate svg,.world img{display:block;width:100%;height:100%}
 .s2 .world{transform:scale(1)}
 .tw{animation:tw 3s ease-in-out infinite alternate}
 @keyframes tw{to{opacity:.15}}
@@ -217,3 +219,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* ---------- Mayun: apni opening aur rang ---------- */
 .inv{--zs:1.1;--zo:200px 430px}
 .hero .next,.skip{color:#fff}
+
+/* ---------- Opening trailer (shared video opening) ---------- */
+.opening-trailer{position:absolute;inset:0;z-index:7;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}
+.trailer .opening-trailer{opacity:1}
+.video-done .opening-trailer{opacity:1}
+.opened .opening-trailer{opacity:0;transition:opacity .6s}
+.trailer .kick,.trailer .tap,.trailer .skip,.trailer .gate,.trailer .cover,.trailer .scene,.trailer .env{opacity:0;pointer-events:none}
+
+/* ---------- Cinematic name reveal (after video) ---------- */
+.names-reveal{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .45s;padding:24px}
+.names-reveal .names-k{font:500 11px/1.4 "Cinzel",serif;letter-spacing:.28em;text-transform:uppercase;color:#e8d39a;text-shadow:0 2px 10px rgba(0,0,0,.6);margin:0;opacity:0;transform:translateY(10px)}
+.names-reveal .names-n{font:400 clamp(28px,7.5vw,38px)/1.15 "Cormorant Garamond",serif;color:#f7e7bf;text-shadow:0 2px 16px rgba(0,0,0,.55),0 0 28px rgba(255,210,120,.25);margin:8px 0 0;opacity:0;transform:translateY(12px)}
+.names-reveal .names-and{font:400 24px/1 "Great Vibes",cursive;color:#e8d39a;margin:4px 0 0;opacity:0;transform:translateY(8px)}
+.names-show .names-reveal{opacity:1}
+.names-show .names-reveal .names-k{animation:nrIn .9s .15s forwards}
+.names-show .names-reveal .names-n{animation:nrIn 1s .35s forwards}
+.names-show .names-reveal .names-and{animation:nrIn .8s .6s forwards}
+.names-show .names-reveal #nameSecond{animation-delay:.75s}
+.opened .names-reveal,.s2 .names-reveal{opacity:0;transition:opacity .6s}
+@keyframes nrIn{to{opacity:1;transform:translateY(0)}}
+
+.video-done .gate,.video-done .cover,.video-done .kick,.video-done .tap,.video-done .skip,.names-show .gate,.names-show .cover,.names-show .kick,.names-show .tap,.names-show .skip{opacity:0;pointer-events:none}

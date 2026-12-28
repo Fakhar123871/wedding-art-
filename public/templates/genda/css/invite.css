@@ -217,3 +217,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* ---------- Genda: apni opening aur rang ---------- */
 .inv{--zs:1.2;--zo:200px 420px}
 .s1 .gate .cl{transform:translateX(-215px)}.s1 .gate .cr{transform:translateX(215px)}
+
+/* ---------- Opening trailer (shared video opening) ---------- */
+.opening-trailer{position:absolute;inset:0;z-index:7;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}
+.trailer .opening-trailer{opacity:1}
+.video-done .opening-trailer{opacity:1}
+.opened .opening-trailer{opacity:0;transition:opacity .6s}
+.trailer .kick,.trailer .tap,.trailer .skip,.trailer .gate,.trailer .cover,.trailer .scene,.trailer .env{opacity:0;pointer-events:none}
+
+/* ---------- Cinematic name reveal (after video) ---------- */
+.names-reveal{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .45s;padding:24px}
+.names-reveal .names-k{font:500 11px/1.4 "Cinzel",serif;letter-spacing:.28em;text-transform:uppercase;color:#e8d39a;text-shadow:0 2px 10px rgba(0,0,0,.6);margin:0;opacity:0;transform:translateY(10px)}
+.names-reveal .names-n{font:400 clamp(28px,7.5vw,38px)/1.15 "Cormorant Garamond",serif;color:#f7e7bf;text-shadow:0 2px 16px rgba(0,0,0,.55),0 0 28px rgba(255,210,120,.25);margin:8px 0 0;opacity:0;transform:translateY(12px)}
+.names-reveal .names-and{font:400 24px/1 "Great Vibes",cursive;color:#e8d39a;margin:4px 0 0;opacity:0;transform:translateY(8px)}
+.names-show .names-reveal{opacity:1}
+.names-show .names-reveal .names-k{animation:nrIn .9s .15s forwards}
+.names-show .names-reveal .names-n{animation:nrIn 1s .35s forwards}
+.names-show .names-reveal .names-and{animation:nrIn .8s .6s forwards}
+.names-show .names-reveal #nameSecond{animation-delay:.75s}
+.opened .names-reveal,.s2 .names-reveal{opacity:0;transition:opacity .6s}
+@keyframes nrIn{to{opacity:1;transform:translateY(0)}}
+
+.video-done .gate,.video-done .cover,.video-done .kick,.video-done .tap,.video-done .skip,.names-show .gate,.names-show .cover,.names-show .kick,.names-show .tap,.names-show .skip{opacity:0;pointer-events:none}
+

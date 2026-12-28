@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -13,16 +13,26 @@ import type { SignatureTemplate } from "@/data/signature";
 import { copyToClipboard } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 
-export function SignatureLiveViewer({ template }: { template: SignatureTemplate }) {
+export function SignatureLiveViewer({ template, demoMode = false }: { template: SignatureTemplate; demoMode?: boolean }) {
   const { toast } = useStore();
   const [loaded, setLoaded] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const frameWrapRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     const onChange = () => setFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  /* The invitation iframe can finish loading before hydration attaches its
+     onLoad handler â€” never leave the veil over an invitation that is already
+     ready, and never leave it up at all. */
+  useEffect(() => {
+    if (frameRef.current?.contentDocument?.readyState === "complete") setLoaded(true);
+    const t = window.setTimeout(() => setLoaded(true), 5000);
+    return () => window.clearTimeout(t);
   }, []);
 
   const toggleFullscreen = async () => {
@@ -37,12 +47,12 @@ export function SignatureLiveViewer({ template }: { template: SignatureTemplate 
   };
 
   const share = async () => {
-    const link = `${window.location.origin}/signature/${template.id}`;
+    const link = `${window.location.origin}${demoMode ? `/designs/${template.id}/demo` : `/designs/${template.id}`}`;
     try {
       await copyToClipboard(link);
-      toast("Live link copied", "Send this to family and friends for a first look.");
+      toast("Link copied", "Send this to family and friends for a first look.");
     } catch {
-      toast("Live invitation link", link, "info");
+      toast("Invitation link", link, "info");
     }
   };
 
@@ -58,17 +68,17 @@ export function SignatureLiveViewer({ template }: { template: SignatureTemplate 
           </Link>
           <span className="hidden h-5 w-px bg-white/15 sm:block" />
           <Link
-            href="/signature"
+            href={`/designs/${template.id}`}
             className="flex items-center gap-1.5 text-[0.55rem] uppercase tracking-[0.14em] text-ivory/45 transition hover:text-ivory"
           >
-            <ArrowLeft className="h-3 w-3" /> <span className="hidden sm:inline">Signature Collection</span>
+            <ArrowLeft className="h-3 w-3" /> <span className="hidden sm:inline">{template.title}</span>
             <span className="sm:hidden">Back</span>
           </Link>
           <span className="hidden h-5 w-px bg-white/15 md:block" />
           <div className="hidden md:block">
             <p className="truncate font-serif text-[0.95rem] leading-tight text-ivory">{template.title}</p>
             <p className="text-[0.45rem] uppercase tracking-[0.16em] text-ivory/35">
-              {template.builder ? "Live builder" : "Live invitation"} · {template.style}
+              {template.builder ? "Live builder" : "Live invitation"} Â· {template.style}
             </p>
           </div>
         </div>
@@ -100,24 +110,31 @@ export function SignatureLiveViewer({ template }: { template: SignatureTemplate 
         </div>
       </header>
 
-      <div ref={frameWrapRef} className="relative min-h-0 flex-1 bg-[#0b1510]">
+      {/* Mobile: the invitation fills the screen. Desktop: it sits in a
+          centred phone-shaped frame on the dark stage. */}
+      <div
+        ref={frameWrapRef}
+        className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#0b1510] md:p-6"
+      >
         {!loaded && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-[#0b1510] text-center">
             <span className="flex h-12 w-12 items-center justify-center border border-gold/40 font-serif text-lg text-gold-light">
               IA
             </span>
-            <p className="font-serif text-xl text-ivory/80">Preparing your invitation…</p>
-            <p className="text-[0.58rem] uppercase tracking-[0.16em] text-ivory/30">Motion · Music · Your names</p>
+            <p className="font-serif text-xl text-ivory/80">Preparing your invitationâ€¦</p>
+            <p className="text-[0.58rem] uppercase tracking-[0.16em] text-ivory/30">Motion Â· Music Â· Your names</p>
           </div>
         )}
         <iframe
+          ref={frameRef}
           src={template.livePath}
           title={`${template.title} live invitation`}
           onLoad={() => setLoaded(true)}
-          className="h-full w-full border-0"
+          className="h-full w-full border-0 md:aspect-[9/16] md:h-full md:w-auto md:max-w-full md:rounded-[28px] md:shadow-[0_36px_90px_-32px_rgba(0,0,0,0.95)] md:ring-1 md:ring-white/10"
           allow="autoplay; fullscreen; clipboard-write"
         />
       </div>
     </div>
   );
 }
+

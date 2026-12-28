@@ -439,7 +439,7 @@ export function SiteHeader() {
                     {mobileCategories.map((category) => (
                       <Link
                         key={category}
-                        href={category === "Engagement" ? "/engagement" : `/gallery?category=${category}`}
+                        href={category === "Engagement" ? "/engagement" : "/gallery"}
                         className="border border-ink/15 px-3 py-1.5 text-[0.65rem] uppercase tracking-[0.1em] text-stone"
                       >
                         {category}
@@ -551,7 +551,7 @@ export function SiteHeader() {
                     {signatureResults.map((template) => (
                       <Link
                         key={template.id}
-                        href={`/signature/${template.id}`}
+                        href={`/designs/${template.id}`}
                         onClick={() => setSearchOpen(false)}
                         className="group flex gap-3 border border-ink/10 bg-white/40 p-2 transition hover:border-gold/40"
                       >

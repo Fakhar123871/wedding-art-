@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { SignatureTemplate } from "@/data/signature";
+import { hasHtmlEditor } from "@/data/html-editor-ids";
 import { cn } from "@/lib/utils";
 
 /** Three quiet pattern styles, tinted by each template's own accent. */
@@ -18,24 +19,68 @@ function stagePattern(kind: number, ink: string) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+/** Couple-names: overlay on the frozen final video frame, or a full plate
+ *  fallback when a card image is unavailable. */
+function NamesPlate({
+  template,
+  on = false,
+  overlay = false,
+}: {
+  template: SignatureTemplate;
+  on?: boolean;
+  /** Transparent scrim over the frozen video frame (names float on the video). */
+  overlay?: boolean;
+}) {
+  return (
+    <span
+      className={cn("sig-card__names", on && "is-on")}
+      style={{
+        backgroundColor: overlay
+          ? "transparent"
+          : `color-mix(in srgb, ${template.tone} 30%, #141b18)`,
+        backgroundImage: overlay
+          ? "linear-gradient(to top, rgba(10,14,12,0.62) 0%, rgba(10,14,12,0.08) 38%, rgba(10,14,12,0.18) 100%)"
+          : undefined,
+      }}
+    >
+      <span className="sig-card__names-line">{template.couple.groom}</span>
+      <span className="sig-card__names-amp">&amp;</span>
+      <span className="sig-card__names-line">{template.couple.bride}</span>
+    </span>
+  );
+}
+
 export function SignatureCard({
   template,
   priority = false,
   pattern = 0,
+  simple = false,
 }: {
   template: SignatureTemplate;
   priority?: boolean;
   pattern?: number;
+  /** Detail-page "More designs": stage card with only the title and category
+   *  below it (no white body, price or buttons) — matches the reference page. */
+  simple?: boolean;
 }) {
   const cover = `/templates/${template.id}/card-cover.png`;
   const scene = `/templates/${template.id}/card-scene.png`;
   const trailer = `/templates/${template.id}/trailer.mp4`;
-  // Haveli can be personalised right here in the HTML editor; every other
-  // design is commissioned through the studio contact form for now.
-  const useHref =
-    template.id === "haveli" ? "/editor/html/haveli" : `/contact?design=${template.id}`;
+  const isAnimation = template.preview === "animation";
+  // Schema-driven designs open straight in the HTML editor; anything else
+  // (e.g. Mor Mahal's live builder) is commissioned through the contact form.
+  const useHref = hasHtmlEditor(template.id)
+    ? `/editor/html/${template.id}`
+    : `/contact?design=${template.id}`;
   const videoRef = useRef<HTMLVideoElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const screenRef = useRef<HTMLSpanElement>(null);
   const [started, setStarted] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [animStarted, setAnimStarted] = useState(false);
+  // Graceful fallbacks for designs whose card images are unavailable.
+  const [coverOk, setCoverOk] = useState(true);
+  const [sceneOk, setSceneOk] = useState(true);
   const stageStyle = {
     backgroundColor: `color-mix(in srgb, ${template.tone} 20%, #f6f0e6)`,
     backgroundImage: stagePattern(pattern % 3, template.accent),
@@ -43,87 +88,291 @@ export function SignatureCard({
   };
 
   const play = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (isAnimation) {
+      setAnimStarted(true);
+      return;
+    }
     const video = videoRef.current;
     if (!video) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (video.ended) video.currentTime = 0;
+    setEnded(false);
     video.play().catch(() => undefined);
   };
 
-  // Autoplay the trailer once when the card scrolls into view; reset to the cover when it leaves.
+  // Autoplay when the card scrolls into view; reset when it leaves.
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const target = screenRef.current;
+    if (!target) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          if (video.ended) video.currentTime = 0;
-          video.play().catch(() => undefined);
+          if (isAnimation) {
+            setAnimStarted(true);
+          } else {
+            const video = videoRef.current;
+            if (!video) return;
+            if (video.ended) video.currentTime = 0;
+            setEnded(false);
+            video.play().catch(() => undefined);
+          }
         } else {
-          video.pause();
-          video.currentTime = 0;
-          setStarted(false);
+          if (isAnimation) {
+            setAnimStarted(false);
+          } else {
+            const video = videoRef.current;
+            if (!video) return;
+            video.pause();
+            video.currentTime = 0;
+            setStarted(false);
+            setEnded(false);
+          }
         }
       },
       { threshold: 0.3 },
     );
-    observer.observe(video);
+    observer.observe(target);
     return () => observer.disconnect();
-  }, []);
+  }, [isAnimation]);
+
+  /* Detail page "More designs": same stage card, but only the title and
+     category underneath — no white body, price or buttons (reference style). */
+  if (simple) {
+    return (
+      <article
+        className="sig-simple group"
+        onMouseEnter={play}
+        style={{ "--tone": template.tone } as React.CSSProperties}
+      >
+        <div className="sig-card__frame sig-simple__frame">
+          <Link
+            href={`/designs/${template.id}`}
+            className="sig-card__media"
+            onFocus={play}
+            aria-label={`Open the ${template.title} details`}
+          >
+            <span className="sig-card__stage" style={stageStyle}>
+              <span className="sig-card__phone">
+                <span ref={screenRef} className="sig-card__screen">
+                  {coverOk ? (
+                    <Image
+                      src={cover}
+                      alt={`${template.title} invitation cover`}
+                      fill
+                      priority={priority}
+                      sizes="(max-width: 640px) 24vw, (max-width: 1024px) 15vw, 12vw"
+                      className={cn("object-cover transition-opacity duration-300", (started || animStarted) && "opacity-0")}
+                      onError={() => setCoverOk(false)}
+                    />
+                  ) : (
+                    <span
+                      className={cn("sig-card__names is-on transition-opacity duration-300", (started || animStarted) && "opacity-0")}
+                      aria-hidden
+                      style={{ backgroundColor: `color-mix(in srgb, ${template.tone} 30%, #141b18)` }}
+                    >
+                      <span className="sig-card__names-line">{template.title}</span>
+                    </span>
+                  )}
+                  {!isAnimation && (
+                    <>
+                      <video
+                        ref={videoRef}
+                        src={trailer}
+                        muted
+                        playsInline
+                        preload="none"
+                        aria-hidden
+                        tabIndex={-1}
+                        onPlaying={() => setStarted(true)}
+                        onEnded={() => setEnded(true)}
+                        className={cn(
+                          "pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300",
+                          started && "opacity-100",
+                        )}
+                      />
+                      <NamesPlate template={template} on={ended} overlay />
+                    </>
+                  )}
+                  {isAnimation && animStarted && (
+                    <iframe
+                      ref={frameRef}
+                      src={template.livePath}
+                      title={`${template.title} invitation preview`}
+                      loading="lazy"
+                      tabIndex={-1}
+                      className="pointer-events-none absolute inset-0 h-full w-full border-0 bg-[#0a120d]"
+                      onLoad={() => {
+                        try {
+                          const win = frameRef.current?.contentWindow;
+                          const doc = frameRef.current?.contentDocument;
+                          const door = doc?.getElementById("door") as HTMLElement | null;
+                          win?.setTimeout(() => door?.click(), 700);
+                          const sel = template.previewScrollSelector;
+                          const delay = template.previewScrollDelayMs ?? 2600;
+                          if (sel) {
+                            const scrollToNames = () => {
+                              try {
+                                const target = doc?.querySelector(sel) as HTMLElement | null;
+                                if (!target || !doc) return;
+                                const container = (doc.getElementById("pages") || doc.scrollingElement || doc.documentElement) as HTMLElement;
+                                const top = target.offsetTop;
+                                if (typeof container.scrollTo === "function") container.scrollTo({ top, behavior: "auto" });
+                                else container.scrollTop = top;
+                              } catch {
+                                /* ignore */
+                              }
+                            };
+                            win?.setTimeout(scrollToNames, delay);
+                            win?.setTimeout(scrollToNames, delay + 1200);
+                          }
+                        } catch {
+                          /* cross-origin/sandbox safety */
+                        }
+                      }}
+                    />
+                  )}
+                </span>
+              </span>
+              <span className="sig-card__scene">
+                {sceneOk ? (
+                  <Image
+                    src={scene}
+                    alt={`${template.title} opened invitation`}
+                    fill
+                    sizes="(max-width: 640px) 34vw, (max-width: 1024px) 22vw, 17vw"
+                    className="object-cover"
+                    onError={() => setSceneOk(false)}
+                  />
+                ) : (
+                  <NamesPlate template={template} on />
+                )}
+              </span>
+            </span>
+          </Link>
+        </div>
+        <div className="sig-simple__body">
+          <h3 className="sig-simple__title">{template.title}</h3>
+          <p className="sig-simple__meta">{template.category}</p>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article className="sig-card group" onMouseEnter={play}>
       <div className="sig-card__frame">
         <Link
-          href={`/signature/${template.id}`}
+          href={`/designs/${template.id}`}
           className="sig-card__media"
           onFocus={play}
-          aria-label={`Open the ${template.title} invitation`}
+          aria-label={`View ${template.title} details`}
         >
           <span className="sig-card__stage" style={stageStyle}>
             <span className="sig-card__phone">
-              <span className="sig-card__screen">
-                <Image
-                  src={cover}
-                  alt={`${template.title} invitation cover`}
-                  fill
-                  priority={priority}
-                  sizes="(max-width: 640px) 24vw, (max-width: 1024px) 15vw, 12vw"
-                  className={cn("object-cover transition-opacity duration-300", started && "opacity-0")}
-                />
-                <video
-                  ref={videoRef}
-                  src={trailer}
-                  muted
-                  playsInline
-                  preload="none"
-                  aria-hidden
-                  tabIndex={-1}
-                  onPlaying={() => setStarted(true)}
-                  className={cn(
-                    "pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300",
-                    started && "opacity-100",
-                  )}
-                />
+              <span ref={screenRef} className="sig-card__screen">
+                {coverOk ? (
+                  <Image
+                    src={cover}
+                    alt={`${template.title} invitation cover`}
+                    fill
+                    priority={priority}
+                    sizes="(max-width: 640px) 24vw, (max-width: 1024px) 15vw, 12vw"
+                    className={cn("object-cover transition-opacity duration-300", (started || animStarted) && "opacity-0")}
+                    onError={() => setCoverOk(false)}
+                  />
+                ) : (
+                  <span
+                    className={cn("sig-card__names is-on transition-opacity duration-300", (started || animStarted) && "opacity-0")}
+                    aria-hidden
+                    style={{ backgroundColor: `color-mix(in srgb, ${template.tone} 30%, #141b18)` }}
+                  >
+                    <span className="sig-card__names-line">{template.title}</span>
+                  </span>
+                )}
+                {!isAnimation && (
+                  <>
+                    <video
+                      ref={videoRef}
+                      src={trailer}
+                      muted
+                      playsInline
+                      preload="none"
+                      aria-hidden
+                      tabIndex={-1}
+                      onPlaying={() => setStarted(true)}
+                      onEnded={() => setEnded(true)}
+                      className={cn(
+                        "pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300",
+                        started && "opacity-100",
+                      )}
+                    />
+                    {/* Frozen final frame + couple names (names appear only after the video ends). */}
+                    <NamesPlate template={template} on={ended} overlay />
+                  </>
+                )}
+                {isAnimation && animStarted && (
+                  <iframe
+                    ref={frameRef}
+                    src={template.livePath}
+                    title={`${template.title} invitation preview`}
+                    loading="lazy"
+                    tabIndex={-1}
+                    className="pointer-events-none absolute inset-0 h-full w-full border-0 bg-[#0a120d]"
+                    onLoad={() => {
+                      try {
+                        const win = frameRef.current?.contentWindow;
+                        const doc = frameRef.current?.contentDocument;
+                        const door = doc?.getElementById("door") as HTMLElement | null;
+                        // Auto-play the real opening animation (door reveal) inside the preview.
+                        win?.setTimeout(() => door?.click(), 700);
+                        const sel = template.previewScrollSelector;
+                        const delay = template.previewScrollDelayMs ?? 2600;
+                        if (sel) {
+                          const scrollToNames = () => {
+                            try {
+                              const target = doc?.querySelector(sel) as HTMLElement | null;
+                              if (!target || !doc) return;
+                              const container = (doc.getElementById("pages") || doc.scrollingElement || doc.documentElement) as HTMLElement;
+                              const top = target.offsetTop;
+                              if (typeof container.scrollTo === "function") container.scrollTo({ top, behavior: "auto" });
+                              else container.scrollTop = top;
+                            } catch {
+                              /* ignore */
+                            }
+                          };
+                          win?.setTimeout(scrollToNames, delay);
+                          win?.setTimeout(scrollToNames, delay + 1200);
+                        }
+                      } catch {
+                        /* cross-origin/sandbox safety */
+                      }
+                    }}
+                  />
+                )}
               </span>
-            </span>
-            <span className="sig-card__scene">
-              <Image
-                src={scene}
-                alt={`${template.title} opened invitation`}
-                fill
-                sizes="(max-width: 640px) 32vw, (max-width: 1024px) 20vw, 16vw"
-                className="object-cover"
-              />
             </span>
             <span
               className={cn(
-                "pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-1 rounded-full border border-white/25 bg-black/35 px-2 py-1 text-[0.42rem] uppercase tracking-[0.14em] text-white/85 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100",
-                started && "opacity-100",
+                "pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-1 rounded-full border border-white/25 bg-black/35 px-2 py-1 text-[0.42rem] uppercase tracking-[0.14em] text-white/85 opacity-0 backdrop-blur-sm transition-opacity duration-300",
+                started && !ended && "opacity-100",
               )}
             >
               <span className="h-1 w-1 rounded-full bg-gold-light" /> Live
+            </span>
+            <span className="sig-card__scene">
+              {sceneOk ? (
+                <Image
+                  src={scene}
+                  alt={`${template.title} opened invitation`}
+                  fill
+                  sizes="(max-width: 640px) 34vw, (max-width: 1024px) 22vw, 17vw"
+                  className="object-cover"
+                  onError={() => setSceneOk(false)}
+                />
+              ) : (
+                <NamesPlate template={template} on />
+              )}
             </span>
           </span>
         </Link>
@@ -137,7 +386,7 @@ export function SignatureCard({
           </p>
 
           <div className="sig-card__actions">
-            <Link href={`/signature/${template.id}`} className="sig-card__btn sig-card__btn--outline">
+            <Link href={`/designs/${template.id}/demo`} className="sig-card__btn sig-card__btn--outline">
               Preview
             </Link>
             <Link href={useHref} className="sig-card__btn sig-card__btn--fill">

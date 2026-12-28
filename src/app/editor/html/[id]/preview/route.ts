@@ -112,7 +112,10 @@ export function injectPreview(
   // The override lands immediately before invite.js: after data/invitation.js
   // (so window.INVITATION exists) and before the engine captures it.
   const override = buildOverrideScript(storageKeyPrefix + template.id);
+  const annotator = buildEditAnnotatorScript();
   let injected = html.slice(0, inviteIndex) + "\n" + override + "\n" + html.slice(inviteIndex);
+  // After invite.js renders the DOM, annotate common elements for click-to-edit.
+  injected = injected.replace(INVITE_SCRIPT_TAG, INVITE_SCRIPT_TAG + "\n" + annotator);
   injected = injected.slice(0, headEnd) + `\n<base href="/templates/${template.id}/">` + injected.slice(headEnd);
 
   return { ok: true, html: injected };
@@ -162,6 +165,106 @@ function buildOverrideScript(storageKey: string): string {
   } catch (err) {
     return;
   }
+})();
+</script>`;
+}
+
+/**
+ * Click-to-edit annotator for templates that don't ship data-ia-field attrs.
+ * Runs after invite.js (injected after it). It only adds missing attrs and
+ * only binds a click handler when no data-ia-field existed before annotation
+ * (so Haveli's own handler is not doubled).
+ */
+function buildEditAnnotatorScript(): string {
+  return `<script data-invitation-arts-edit-annotator>
+(function () {
+  "use strict";
+  function post(path) { try { window.parent.postMessage({ type: "ia:edit", path: path }, "*"); } catch (e) {} }
+  function mark(el, path) { if (el && !el.getAttribute("data-ia-field")) el.setAttribute("data-ia-field", path); }
+  function textOf(el) { return (el && el.textContent || "").trim().toLowerCase(); }
+  function annotate() {
+    var deck = document.getElementById("deck");
+    if (!deck) return;
+    var hadAny = !!deck.querySelector("[data-ia-field]");
+    var pages = Array.prototype.slice.call(deck.children || []);
+    var eventIndex = 0;
+    pages.forEach(function (page) {
+      var k = (page.querySelector(".k") && page.querySelector(".k").textContent || "").trim().toLowerCase();
+      var hasIt = !!page.querySelector(".it");
+      var hasNm = !!page.querySelector(".nm");
+      var hasBis = !!page.querySelector(".bis");
+      var hasSch = !!page.querySelector(".sch");
+      var hasCal = !!page.querySelector(".cal");
+      var hasCtc = !!page.querySelector(".ctc");
+      var hasWl = !!page.querySelector("#wl");
+      var hasRsvp = !!page.querySelector("#rsvp, .cd");
+      if (hasRsvp || hasCal || hasWl) return;
+      if (hasCtc) {
+        var rows = page.querySelectorAll(".ctc > div");
+        Array.prototype.forEach.call(rows, function (row, i) {
+          mark(row.querySelector(".big"), "contacts[" + i + "].name");
+          mark(row.querySelector(".sm"), "contacts[" + i + "].phone");
+        });
+        return;
+      }
+      var hasLks = !!page.querySelector(".lks");
+      var invited = /invited/i.test(k);
+      if (hasSch || hasLks || invited) {
+        var fn = page.querySelector(".fn") || (hasNm && !hasBis ? page.querySelector(".nm") : null);
+        mark(fn, "events[" + eventIndex + "].kind");
+        eventIndex += 1;
+        return;
+      }
+      if (hasIt && k === "dua") { mark(page.querySelector(".it"), "dua"); return; }
+      if (page.querySelector(".ar") && hasIt) {
+        mark(page.querySelector(".ar"), "verse.arabic");
+        mark(page.querySelector(".it"), "verse.translation");
+        var src = page.querySelector(".k"); if (src && textOf(src) !== "dua") mark(src, "verse.source");
+        return;
+      }
+      if (hasIt && !hasNm && !hasBis) { mark(page.querySelector(".it"), "message"); return; }
+      if (hasBis && hasNm && !hasSch && !hasLks) {
+        var nms0 = page.querySelectorAll(".nm");
+        var n0a = (nms0[0] && nms0[0].textContent || "").trim();
+        var combined0 = nms0.length === 1 && /\s+(&|and)\s+/i.test(n0a);
+        if (!combined0 && nms0.length >= 2) {
+          if (nms0[0]) mark(nms0[0], "couple.groom");
+          if (nms0[1]) mark(nms0[1], "couple.bride");
+        }
+        return;
+      }
+      if (hasBis) { mark(page.querySelector(".k"), "hosts.line"); return; }
+      if (hasNm && !hasSch && !hasLks) {
+        var nms = page.querySelectorAll(".nm");
+        // Couple/opening page: two name lines (or name + ampersand). Avoid combined "A & B" lines.
+        var n0 = (nms[0] && nms[0].textContent || "").trim();
+        var n1 = (nms[1] && nms[1].textContent || "").trim();
+        var combined = nms.length === 1 && /\\s+(&|and|&)\\s+/i.test(n0);
+        if (!combined && nms.length >= 2) {
+          if (nms[0]) mark(nms[0], "couple.groom");
+          if (nms[1]) mark(nms[1], "couple.bride");
+        } else if (!combined && nms.length === 1 && !!page.querySelector('.amp')) {
+          mark(nms[0], "couple.groom");
+        }
+        return;
+      }
+    });
+    if (!hadAny && !window.__iaEditBound) {
+      window.__iaEditBound = true;
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        var el = t && t.closest ? t.closest("[data-ia-field]") : null;
+        if (!el) return;
+        var path = el.getAttribute("data-ia-field");
+        if (!path) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        post(path);
+      }, true);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", annotate);
+  else annotate();
 })();
 </script>`;
 }

@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Flower2, Gem, Heart, Music, Sparkles, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 
 const momentCards = [
   {
     title: "Wedding invitations",
     copy: "The ceremony, the reception, and every function in between.",
-    href: "/gallery?category=Wedding",
+    href: "/gallery",
   },
   {
     title: "Engagement invitations",
@@ -18,15 +18,6 @@ const momentCards = [
     copy: "Nikkah, Mehndi, Dholki, Baraat, Walima and anniversaries.",
     href: "/gallery",
   },
-];
-
-const occasionIcons = [
-  { name: "Nikkah", icon: Heart },
-  { name: "Mehndi", icon: Flower2 },
-  { name: "Dholki", icon: Music },
-  { name: "Baraat", icon: Users },
-  { name: "Walima", icon: Sparkles },
-  { name: "Anniversary", icon: Gem },
 ];
 
 const extras = [
@@ -83,17 +74,6 @@ export function MomentsSection() {
           ))}
         </div>
 
-        <Reveal delay={0.1} className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-5 border-t border-ink/10 pt-8">
-          {occasionIcons.map(({ name, icon: Icon }) => (
-            <Link
-              key={name}
-              href={`/gallery?category=${name}`}
-              className="flex items-center gap-2 text-[0.68rem] uppercase tracking-[0.12em] text-stone transition hover:text-[#8E1B3A]"
-            >
-              <Icon className="h-4 w-4 text-[#D9A441]" strokeWidth={1.3} /> {name}
-            </Link>
-          ))}
-        </Reveal>
       </div>
     </section>
   );

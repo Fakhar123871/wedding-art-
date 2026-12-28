@@ -1,47 +1,20 @@
-/*
-  Har customer ki saari details sirf is file mein hain.
-  Naam, dates, venue, voice waghera yahan badlein; design ki files ko haath na lagayein.
-  Real website par backend (Laravel/PHP/Node) ye object database se bana kar page mein likh sakta hai.
-*/
 window.INVITATION = {
-  couple: {
-    groom: 'Ahmed',
-    bride: 'Maryam',
-    groomFull: 'Ahmed Javed',
-    brideFull: 'Maryam Kamran',
-    brideFirst: false            // true karein to dulhan ka naam pehle aayega
-  },
-  families: {
-    groom: { parents: 'Mr. & Mrs. Javed Iqbal', city: 'Lahore' },
-    bride: { parents: 'Mr. & Mrs. Kamran Aziz', city: 'Karachi' }
-  },
-  message: 'With joy in our hearts, our families request the pleasure of your company as we begin our life together.',
-  bismillah: true,
-  verse: {
-    arabic: 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا',
-    translation: 'And among His signs is that He created for you spouses from among yourselves, that you may find tranquillity in them.',
-    source: 'Surah Ar-Rum 30:21'
-  },
-  mainDate: '2027-03-14',          // ye date calendar par dil (heart) mein ghiri nazar aayegi
+  occasion: "Wedding",
+  couple: { groom: "Hamza", groomLast: "Mehmood", bride: "Noor", brideLast: "Ahmed", groomFull: "Hamza Mehmood", brideFull: "Noor Ahmed", brideFirst: false },
+  hosts: { line: "MR. & MRS. FAROOQ AHMED", relation: "daughter" },
+  message: "request the pleasure of your gracious presence at the wedding ceremony of their beloved daughter",
+  families: { groom: { parents: "Mr. & Mrs. Tariq Mehmood", city: "Lahore" }, bride: { parents: "Mr. & Mrs. Farooq Ahmed", city: "Lahore" } },
+  verse: { arabic: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ", translation: "And We created you in pairs.", source: "(Surah An-Naba 78:8)" },
+  mainDate: "2027-02-25",
   events: [
-    { kind: 'Mehndi', date: '2027-03-12', time: '19:00', venue: 'Iqbal Family Lawn',  address: 'House 21, Street 4, Model Town, Lahore', dress: 'Yellow and green' },
-    { kind: 'Nikkah', date: '2027-03-14', time: '16:00', venue: 'Masjid-e-Noor',       address: 'Block C, Model Town, Lahore', dress: '' },
-    { kind: 'Baraat', date: '2027-03-14', time: '19:30', venue: 'Royal Palm Marquee',  address: 'Canal Bank Road, Lahore', dress: 'Formal' },
-    { kind: 'Walima', date: '2027-03-16', time: '20:00', venue: 'Pearl Banquet Hall',  address: 'Main Boulevard, Gulberg III, Lahore', dress: '' }
+    { kind: "Mehndi", date: "2027-02-24", time: "19:00", venue: "The Mehmood Family Lawn", address: "House 14, Street 3, Model Town, Lahore", map: "", mapEnabled: true, showMapEmbed: false, dress: "", schedule: [{ time: "19:00", label: "Arrival" }, { time: "21:00", label: "Rasm-e-hina" }, { time: "22:00", label: "Dinner" }] },
+    { kind: "Baraat", date: "2027-02-25", time: "19:30", venue: "Noor Mahal Banquet", address: "Main Boulevard, Gulberg, Lahore", map: "", mapEnabled: true, showMapEmbed: false, reveal: true, schedule: [{ time: "20:00", label: "Arrival of the Baraat" }, { time: "20:30", label: "Nikkah" }, { time: "22:00", label: "Dinner" }, { time: "23:30", label: "Rukhsati" }] },
+    { kind: "Walima", date: "2027-02-26", time: "20:00", venue: "Crystal Hall", address: "Upper Mall, Lahore", map: "", mapEnabled: true, showMapEmbed: false, dress: "", schedule: [{ time: "20:00", label: "Arrival" }, { time: "21:30", label: "Dinner" }] }
   ],
-  dua: 'May Allah bless this union, place love and mercy between them, and keep them together in goodness. Ameen.',
-  contact: { name: 'Javed Iqbal', phone: '0300 5550123' },
-
-  audio: {
-    song: '/audio/golden-hour.wav',              // gaana: invitation khulte hi bajta hai, loop mein
-    voice: '',    // walidain ka paigham: upar wale mic button se bajta hai
-    voiceFrom: 'Ammi and Abbu',
-    songVolume: 0.6                      // 0 se 1; voice bajte waqt gaana khud dheema ho jata hai
-  },
-
-  rsvp: {
-    enabled: true,
-    whatsapp: '923005550123',            // jawab is WhatsApp number par jayega (country code ke saath, + ke baghair)
-    endpoint: ''                         // agar aapka server hai: '/api/rsvp' (JSON POST hoga). Khaali ho to WhatsApp use hoga
-  }
+  contacts: [
+    { name: "Rashid Mehmood", phone: "0300 1234567", whatsapp: "923001234567" },
+    { name: "Farooq Ahmed", phone: "0321 7654321", whatsapp: "923217654321" }
+  ],
+  dua: "May Allah bless you both.",
+  music: { src: "", title: "Music", auto: false }
 };

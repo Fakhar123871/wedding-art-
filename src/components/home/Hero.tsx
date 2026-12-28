@@ -63,8 +63,8 @@ function PhoneMockup({
 
   return (
     <Link
-      href={`/signature/${design.id}`}
-      aria-label={`Open the live ${design.title} invitation`}
+      href={`/designs/${design.id}`}
+      aria-label={`View ${design.title} invitation details`}
       className={`group/phone block ${className ?? ""}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -74,7 +74,8 @@ function PhoneMockup({
       <span className="relative block aspect-[9/19] overflow-hidden rounded-[2.35rem] border-[5px] border-[#171717] bg-[#171717] p-[3px] shadow-[0_30px_65px_-18px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,248,230,0.08)] transition-transform duration-500 group-hover/phone:-translate-y-2">
         <span className="relative block h-full w-full overflow-hidden rounded-[1.9rem] bg-[#0a120d]">
           <Image
-            src={`/templates/${design.id}/card-scene.png`}
+            src={`/templates/${design.id}/card-cover.png`}
+            onError={(e) => { const img = e.currentTarget as HTMLImageElement; img.style.display='none'; const p = img.parentElement?.querySelector('[data-hero-fallback]') as HTMLElement | null; if(p) p.style.display='flex'; }}
             alt={`${design.title} invitation preview`}
             fill
             priority={priority}
@@ -205,7 +206,7 @@ export function Hero() {
               Start free, pay when you publish <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
-              href={`/signature/${active.id}`}
+              href={`/designs/${active.id}/demo`}
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#e0c58a]/50 bg-transparent px-6 font-sans text-[0.65rem] uppercase tracking-[0.16em] text-[#f4efe4] transition hover:border-[#e0c58a] hover:bg-[#e0c58a] hover:text-[#123a35]"
             >
               <Play className="h-3 w-3 fill-current" /> Open a live invitation

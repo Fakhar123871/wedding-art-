@@ -42,11 +42,7 @@
   var arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var P = [];
   var page = function (inner, cls) { P.push('<section class="pg"><div class="card"><div class="arch">' + ART.arch + '</div><div class="ct ' + (cls || '') + '">' + inner + '</div></div>@NEXT@</section>'); };
-  var hero = function (inner) { P.push('<section class="pg hero"><div class="ct">' + inner + '</div>@NEXT@</section>'); };
 
-  hero((guest ? '<p class="greet">Dear ' + esc(guest) + '</p>' : '<p class="k">Wedding invitation</p>') +
-    '<p class="nm gold write">' + esc(first) + '</p><p class="and">and</p><p class="nm gold write w2">' + esc(second) + '</p>' + sprig +
-    (mainEvent ? '<p class="k">' + esc(fdate(mainEvent.date)) + '</p>' : ''));
 
   if (C.message) page('<p class="k">With love</p>' + sprig + '<p class="it">' + esc(C.message) + '</p>' + sprig);
 
@@ -70,8 +66,26 @@
       '<ul class="sch">' + sch.map(function (s) { return '<li><b>' + esc(ftime(s.time)) + '</b><span>' + esc(s.label) + '</span></li>'; }).join('') + '</ul>' +
       '<p class="big" style="font-size:21px">' + esc(e.venue) + '</p><p class="sm">' + esc(e.address) + '</p>' +
       (e.dress ? '<p class="sm"><i>Dress:</i> ' + esc(e.dress) + '</p>' : '') +
-      '<div class="lks">' + (place ? '<a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + qq + '">Get directions</a>' : '') +
-      (cal ? '<a class="lk" target="_blank" rel="noopener" href="' + cal + '">Add to calendar</a>' : '') + '</div>' +
+      '<div class="lks">' + (function(){
+    var mapEnabled = e.mapEnabled !== false;
+    var rawMap = (typeof e.map==="string") ? e.map.trim() : "";
+    var safeMap = /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)\//i.test(rawMap) || /^https:\/\/(www\.)?google\.[a-z.]+\/maps\?/i.test(rawMap) ? rawMap : "";
+    var mapHref = safeMap || (place ? "https://www.google.com/maps/search/?api=1&query=" + qq : "");
+    var mapBtn = (mapEnabled && mapHref) ? '<a class="lk" target="_blank" rel="noopener noreferrer" href="'+mapHref.replace(/"/g,"&quot;")+'">Get directions</a>' : '';
+    var mapEmbed = '';
+    if (mapEnabled && e.showMapEmbed) {
+      var embSrc = '';
+      if (safeMap && /https:\/\/(www\.)?google\.[a-z.]+\/maps/i.test(safeMap)) {
+        embSrc = safeMap.indexOf('output=embed')>-1 ? safeMap : (safeMap + (safeMap.indexOf('?')>-1 ? '&' : '?') + 'output=embed');
+      } else if (!safeMap && place) {
+        embSrc = "https://www.google.com/maps?q=" + qq + "&output=embed";
+      }
+      if (embSrc && /^https:\/\/(www\.)?google\.[a-z.]+\//i.test(embSrc)) mapEmbed = '<div class="map-embed" style="margin:10px 0 0;border-radius:10px;overflow:hidden"><iframe title="Event location map" src="'+embSrc.replace(/"/g,'&quot;')+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:210px;border:0;display:block"></iframe></div>';
+    }
+    window.__ia_lastMapEmbed = mapEmbed;
+    return mapBtn;
+  })() +
+      (cal ? '<a class="lk" target="_blank" rel="noopener" href="' + cal + '">Add to calendar</a>' : '') + '</div>' + ((window.__ia_lastMapEmbed)||"") +
       '<p class="when">' + esc(inDays(e.date)) + '</p>');
   });
 
@@ -215,6 +229,9 @@
   function open(fast) {
     if (started) return; started = true;
     audio.playSong();                                  // tap ke andar hi: browser awaaz allow karta hai
+    var video = $('openingTrailer');
+    var useTrailer = video && !fast && !reduced && typeof video.play === 'function' && !!(video.currentSrc || video.getAttribute('src'));
+    var reveal = function () {
     var go = function (cls, ms) { setTimeout(function () { inv.classList.add(cls); }, ms); };
     if (fast || reduced) {
       inv.classList.add('skipping', 's1', 's2', 'opened');
@@ -225,11 +242,58 @@
       setTimeout(function () { gate.hidden = true; }, 3200);
     }
     if (A.voiceAutoPlay && !audio.missing.voice) setTimeout(function () { audio.playVoice(); }, fast ? 1500 : 4500);
+  
+    };
+    if (useTrailer) {
+      inv.classList.add('trailer');
+      var finished = false;
+      var finish = function () {
+        if (finished) return; finished = true;
+        video.removeEventListener('error', finish);
+        video.removeEventListener('ended', finish);
+        try { video.removeEventListener('timeupdate', onTime); } catch(e) {}
+        try { video.pause(); } catch (e) {}
+        inv.classList.add('video-done');
+        // fill and show couple names, then reveal invitation
+        var invData = window.INVITATION || {};
+        var cp = invData.couple || {};
+        var bride = cp.brideFull || cp.bride || '';
+        var groom = cp.groomFull || cp.groom || '';
+        var first = cp.brideFirst ? bride : groom;
+        var sec = cp.brideFirst ? groom : bride;
+        var nf = $('nameFirst'), ns = $('nameSecond'), nk = $('namesK');
+        if (nf) nf.textContent = first;
+        if (ns) ns.textContent = sec;
+        if (nk) nk.textContent = (invData.occasion || 'Wedding') + ' invitation';
+        var hasNames = (first || sec) && $('namesReveal');
+        setTimeout(function () {
+          if (hasNames) inv.classList.add('names-show', 's1');
+          // Frozen final frame + names visible, then transition directly into invitation content.
+          setTimeout(function () {
+            inv.classList.remove('trailer');
+            inv.classList.add('opened');
+            var gateEl = document.getElementById('gate'); if (gateEl) gateEl.hidden = true;
+            var coverEl = document.getElementById('cover'); if (coverEl && !coverEl.classList.contains('keep')) { coverEl.style.opacity = '0'; coverEl.style.pointerEvents = 'none'; }
+          }, hasNames ? 2600 : 400);
+        }, 350);
+      };
+      var onTime = function () { if (video.duration && video.currentTime >= video.duration - 0.25) finish(); };
+      video.addEventListener('timeupdate', onTime);
+      video.addEventListener('error', finish);
+      video.addEventListener('ended', finish);
+      setTimeout(finish, 30000);
+      setTimeout(function stalledStart(){ if(!finished && video.paused && video.currentTime === 0) finish(); }, 4000);
+      var played = video.play();
+      if (played && played.catch) played.catch(function () { inv.classList.remove('trailer'); inv.classList.remove('video-done'); reveal(); });
+    } else {
+      reveal();
+    }
   }
   gate.addEventListener('click', function () { open(false); });
   gate.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(false); } });
   $('tap').addEventListener('click', function () { open(false); });
   $('skip').addEventListener('click', function () { open(true); });
+
 
   if (location.hash === '#open') open(true);           // admin preview
 })();

@@ -65,7 +65,7 @@ for (const template of signatureTemplates) {
     title: template.title,
     category: template.category,
     sources: ["live"],
-    previewHref: `/signature/${template.id}`,
+    previewHref: `/designs/${template.id}`,
     cover: template.cover,
   });
 }

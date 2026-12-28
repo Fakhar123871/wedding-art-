@@ -242,8 +242,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* ---------- Opening trailer: the template's own video, played once ---------- */
 .opening-trailer{position:absolute;inset:0;z-index:7;width:100%;height:100%;object-fit:cover;background:#0b0410;opacity:0;pointer-events:none;transition:opacity .5s}
 .trailer .opening-trailer{opacity:1}
-.trailer.opened .opening-trailer{opacity:0;transition:opacity .8s}
-.trailer .kick,.trailer .tap,.trailer .skip{opacity:0;pointer-events:none}
+.opened .opening-trailer{opacity:0;transition:opacity .6s}
+.trailer .kick,.trailer .tap,.trailer .skip,.trailer .gate,.trailer .cover,.trailer .scene,.trailer .env{opacity:0;pointer-events:none}
 
 /* ---------- Phase 5.2: shared dark shell (floral field + gold mihrab) ---------- */
 :root{--shell-bg:#160c07;--shell-text:#f0e3c8;--shell-mute:#c3ad87;--shell-gold:#c9a24a;--shell-amber:#e0a53a}
@@ -335,3 +335,209 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @keyframes recblink{50%{opacity:.15}}
 
 
+
+.video-done .gate,.video-done .cover,.video-done .kick,.video-done .tap,.video-done .skip,.names-show .gate,.names-show .cover,.names-show .kick,.names-show .tap,.names-show .skip{opacity:0;pointer-events:none}
+
+
+/* ---------- Provided invitation background artwork (Haveli only) ---------- */
+/* Full-bleed mobile/live viewport: edge to edge, no bands, no baked-in border. */
+html,body{margin:0;padding:0;width:100%;height:100vh;height:100dvh;overflow:hidden}
+.stage{height:100vh;height:100dvh;padding:0;display:block;background:#f5eee4}
+.inv{
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  max-width:none;
+  aspect-ratio:auto;
+  border-radius:0;
+  background:#f5eee4;
+  box-shadow:none;
+}
+.pg{
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  padding:0;
+  display:grid;
+  place-items:center;
+  background:none;
+}
+.card{
+  width:100%;
+  height:100%;
+  aspect-ratio:auto;
+  border-radius:0;
+  background-color:#f5eee4;
+  background-image:url("../images/invitation-background-cropped.png");
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  box-shadow:none;
+}
+/* Remove the previous shell background, mihrab frame and style overlays */
+.card::before,.card::after,.arch,.hero::before,
+.st-gilt .card::before,.st-gilt .card::after,
+.st-modern .card::before,.st-modern .card::after,
+.st-ticket .card::before,.st-ticket .card::after,
+.st-viewfinder .card::before,.st-viewfinder .card::after,
+.st-ticket .ct::before,.st-viewfinder .ct::before,.st-viewfinder .ct::after{
+  display:none!important;
+}
+/* All page content lives inside the cream inner panel of the supplied frame,
+   with internal scrolling when a page is longer than the available space. */
+.ct{
+  position:absolute;
+  inset:26.5% 20% 32% 20%;
+  height:auto;
+  padding:4px 4px 8px;
+  justify-content:safe center;
+  gap:6px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#b1814288 transparent;
+  color:#24322d;
+}
+/* Cohesive palette for the ivory frame: deep teal headings, charcoal-green
+   body text, warm gold accents, ivory text only on dark surfaces. */
+:root{--ink:#24322d;--mute:#4e5c56;--gold:#9c6f32;--goldl:#c39a54;--wine:#124641;
+  --shell-text:#24322d;--shell-mute:#4e5c56;--shell-gold:#9c6f32;--shell-amber:#124641}
+/* Couple names and primary headings: deep teal */
+.nm,.fn,.h,.mon,.big{color:#124641}
+/* Main labels, decorative accents and script: warm gold */
+.k,.and,.when,.spr,.greet{color:#9c6f32}
+/* Paragraphs, venue/address, family details and body copy: charcoal-green */
+.sm,.sch li,.cal span,.leg,.fm label.row,.it{color:#34443e}
+.bis{color:#124641;max-width:100%;font-size:clamp(15px,4.2vw,20px);line-height:1.7;overflow-wrap:anywhere}
+.sch li{border-bottom-color:#1246412b}
+/* Events: teal names & dates, gold times and day labels */
+.sch b,.leg b,.cd strong,.wl b,.ok,.cal b{color:#9c6f32}
+.cal .ev{color:#124641}
+.cal .main{color:#fbf7ee}
+.cal .main::before{background:#124641;box-shadow:0 0 0 3px #b1814266}
+.cd span{color:#34443e}
+/* Buttons, links, panels and popup/reveal content */
+.rv,.cd div,.ctc>div,.fm input,.fm textarea{background:rgba(251,247,238,.92);border-color:#12464144;color:#24322d}
+.rv span{color:#9c6f32}
+.lk{background:rgba(251,247,238,.95);border-color:#12464155;color:#124641}
+.lk:hover{background:#eef4f0}
+.lk.fill,.fm button{background:#124641;border-color:#124641;color:#fbf7ee}
+.next{background:rgba(251,247,238,.95);border-color:#12464155;color:#124641;
+  bottom:24%;width:34px;height:34px}
+.wl div{border-left-color:#b18142}
+.wl{color:#24322d}
+/* Audio controls and toast */
+.ring{background:#124641;color:#fbf7ee}
+.msg,.snd{background:rgba(251,247,238,.94);border-color:#12464144;color:#124641}
+.snd:not(.on)::after{background:#124641}
+.msg .tm{color:#4e5c56}
+/* Audio bar and toast stay inside the frame's decorative boundaries */
+.bar{top:20.5%;left:22%;right:22%;gap:6px}
+.msg{flex:1;max-width:none;min-height:36px;padding:2px 10px 2px 2px;font-size:13px}
+.ring{width:32px;height:32px}
+.ring .pr{width:38px;height:38px;inset:-3px}
+.ring .ic{width:15px;height:15px}
+.snd{width:36px;height:36px}
+.toast{left:21%;right:21%;bottom:26%;background:#102b27f2;color:#fbf7ee;font-size:13px;padding:8px 10px}
+
+/* ---------- Opening couple-name reveal over the frozen video frame ---------- */
+/* Two stacked uppercase names with a script "&" and a "Scroll or tap" hint. */
+.names-reveal::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse 96% 42% at 50% 50%,rgba(10,5,3,.78) 0%,rgba(10,5,3,.45) 52%,rgba(10,5,3,0) 88%);
+  pointer-events:none;
+}
+.names-reveal .names-glow,.names-reveal .names-k{display:none}
+#inv.st-arch .names-reveal .names-n{
+  font:600 clamp(30px,9.5vw,46px)/1.05 "Cormorant Garamond",Georgia,serif;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:#fff8e8!important;
+  background:none!important;
+  -webkit-background-clip:initial!important;
+  background-clip:initial!important;
+  -webkit-text-fill-color:#fff8e8!important;
+  text-shadow:0 3px 20px #000c;
+  margin:0;
+}
+#inv.st-arch .names-reveal .names-and{
+  font:400 clamp(42px,13vw,62px)/1 "Great Vibes",cursive;
+  color:#f2d896!important;
+  text-shadow:0 2px 14px #000b!important;
+  margin:-4px 0;
+}
+.names-hint{
+  position:absolute;
+  left:0;right:0;bottom:5.5%;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  font:500 12px/1.3 "Cormorant Garamond",Georgia,serif;
+  letter-spacing:.08em;
+  color:#fff6e0;
+  text-shadow:0 2px 8px #000b;
+  opacity:0;
+}
+.names-hint svg{
+  width:34px;height:34px;border-radius:50%;
+  border:1px solid rgba(255,246,224,.55);
+  background:rgba(255,246,224,.12);
+  padding:6px;
+}
+.s1 .names-hint{animation:nameIn .8s 1.1s forwards}
+.opened .names-hint{opacity:0;transition:opacity .4s}
+
+/* ---------- Date reveal: deep maroon glitter scratch heart ---------- */
+.rv{
+  position:relative;
+  flex:none;
+  width:clamp(160px,52vw,210px);
+  height:auto;
+  min-height:0;
+  aspect-ratio:1.1 / 1;
+  margin:6px auto 2px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  display:grid;
+  place-items:center;
+}
+.rv .big{
+  position:absolute;inset:0;
+  display:grid;place-items:center;
+  margin:0;padding:0 24px;
+  filter:blur(9px);opacity:.30;
+  font-size:20px;color:#124641;text-align:center;
+  transition:filter .6s,opacity .6s;
+}
+.rv-heart{
+  position:absolute;inset:0;
+  display:grid;place-items:center;
+  touch-action:none;
+  cursor:crosshair;
+  transition:opacity .6s;
+}
+.rv-canvas{display:block;width:100%;height:100%}
+.rv-label{
+  position:absolute;left:50%;top:46%;translate:-50% -50%;
+  font:600 clamp(10px,3vw,12px)/1.35 "Cinzel",Georgia,serif;
+  letter-spacing:.13em;
+  text-align:center;white-space:nowrap;
+  color:#fbf7ee;
+  text-shadow:0 1px 6px #2b0610cc;
+  pointer-events:none;
+  transition:opacity .3s;
+}
+.rv-tap{margin:2px 0 4px;text-align:center}
+.rv-tap button{
+  background:none;border:0;padding:2px 4px;cursor:pointer;
+  font:500 13px/1.35 "Cormorant Garamond",Georgia,serif;
+  color:#9c6f32;text-decoration:underline;text-underline-offset:3px;
+}
+.rv-tap button:hover{color:#124641}
+.rv-particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.rv.open{cursor:default;border:0;background:none}
+.rv.open .big{filter:none;opacity:1}
+.rv.open .rv-heart{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.rv.open .rv-heart{transition:none}.rv .big{transition:none}}

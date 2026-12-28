@@ -164,7 +164,7 @@ export function ContentPanel({
                     type="button"
                     role="switch"
                     aria-checked={toggleOn}
-                    aria-label={`${toggleOn ? "Disable" : "Enable"} ${item.label}`}
+                    aria-label={togglePath === "rsvp.enabled" ? (toggleOn ? "Disable RSVP" : "Enable RSVP") : togglePath === "wishes.enabled" ? (toggleOn ? "Disable wishes" : "Enable wishes") : `${toggleOn ? "Disable" : "Enable"} ${item.label}`}
                     onClick={() => onField(togglePath, !toggleOn)}
                     className={cn(
                       "relative h-[18px] w-8 shrink-0 rounded-full border transition-colors",

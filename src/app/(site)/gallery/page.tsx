@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { GalleryClient } from "@/components/gallery/GalleryClient";
 import { templates } from "@/data/templates";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "Design Gallery",
@@ -22,7 +25,14 @@ function GalleryFallback() {
   );
 }
 
-export default function GalleryPage() {
+export default async function GalleryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const { category } = await searchParams;
+  // Category-filtered gallery pages are retired; serve only the plain gallery.
+  if (category) redirect("/gallery");
   return (
     <Suspense fallback={<GalleryFallback />}>
       <GalleryClient />

@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/invite.css">
+  <link rel="stylesheet" href="../shared/video-opening.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
@@ -30,8 +31,14 @@
       </button>
       <button class="snd" id="songBtn" type="button" aria-pressed="false" aria-label="Turn music on"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
     </div>
-
-    <div class="gate" id="gate" role="button" tabindex="0" aria-label="Open the invitation"></div>
+<div class="gate" id="gate" role="button" tabindex="0" aria-label="Open the invitation"></div>
+        <video class="opening-trailer" id="openingTrailer" src="trailer.mp4" muted playsinline preload="metadata" aria-hidden="true"></video>
+    <div class="names-reveal" id="namesReveal" aria-hidden="true">
+      <p class="names-k" id="namesK"></p>
+      <p class="names-n" id="nameFirst"></p>
+      <p class="names-and">and</p>
+      <p class="names-n" id="nameSecond"></p>
+    </div>
     <p class="k kick" id="kick">Wedding invitation</p>
     <button class="tap" id="tap" type="button"><span class="dot"></span><span class="tt">Tap to open your invitation</span></button>
     <button class="skip" id="skip" type="button">Skip to the invitation</button>
@@ -45,5 +52,6 @@
 <script src="js/art.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/invite.js"></script>
+<script src="../shared/video-opening.js"></script>
 </body>
 </html>

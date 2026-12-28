@@ -17,6 +17,7 @@ export type PageKind =
   | "contacts"
   | "wishes"
   | "dua"
+  | "verse"
   | "other";
 
 /** One rendered invitation page, read from the live preview deck. */

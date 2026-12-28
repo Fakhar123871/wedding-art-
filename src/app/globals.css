@@ -365,6 +365,47 @@ input[type="range"] {
   transform: translate(1cqi, -50%);
 }
 
+/* Couple-names plate — the trailer's closing frame on the phone, and the
+   scene fallback for designs without a card-scene.png. */
+.sig-card__names {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.4cqi;
+  padding: 1.5cqi;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+}
+.sig-card__names.is-on {
+  opacity: 1;
+}
+.sig-card__names-line {
+  font-family: var(--font-serif);
+  font-size: 4.4cqi;
+  line-height: 1.05;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f6f0e6;
+}
+.sig-card__names-amp {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 3.4cqi;
+  line-height: 1;
+  color: #d8b26a;
+}
+.sig-card__scene .sig-card__names-line {
+  font-size: 5.6cqi;
+}
+.sig-card__scene .sig-card__names-amp {
+  font-size: 4.2cqi;
+}
+
 /* ---------- Signature card body ---------- */
 .sig-card__body {
   display: flex;
@@ -448,11 +489,14 @@ input[type="range"] {
 
 @media (prefers-reduced-motion: reduce) {
   .sig-card__frame,
+  .sig-simple__frame,
   .sig-card__phone,
   .sig-card__scene {
     transition: none !important;
   }
-  .sig-card:hover .sig-card__frame {
+  .sig-card:hover .sig-card__frame,
+  .sig-simple:hover .sig-simple__frame,
+  .sig-simple:focus-within .sig-simple__frame {
     transform: none !important;
   }
   .sig-card__phone,
@@ -460,9 +504,56 @@ input[type="range"] {
     transform: translateY(-50%) !important;
   }
   .sig-card:hover .sig-card__phone,
-  .sig-card:hover .sig-card__scene {
+  .sig-card:hover .sig-card__scene,
+  .sig-simple:hover .sig-card__phone,
+  .sig-simple:hover .sig-card__scene {
     transform: translateY(-50%) !important;
   }
+}
+
+/* ---------- Detail page "More designs": simple stage card ----------
+   Reference style: the patterned stage (phone + scene) with only the
+   title and category underneath — no white body, price or buttons. */
+.sig-simple {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.sig-simple__frame {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.sig-simple:hover .sig-simple__frame,
+.sig-simple:focus-within .sig-simple__frame {
+  transform: translateY(-6px);
+  box-shadow: none;
+}
+.sig-simple .sig-card__media {
+  padding: 0;
+}
+.sig-simple:hover .sig-card__phone {
+  transform: translateY(calc(-50% - 1.6cqi));
+}
+.sig-simple:hover .sig-card__scene {
+  transform: translate(1cqi, -50%);
+}
+.sig-simple__body {
+  padding: 0.95rem 0.15rem 0;
+}
+.sig-simple__title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+.sig-simple__meta {
+  margin-top: 0.3rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 300;
+  color: var(--color-stone);
 }
 
 

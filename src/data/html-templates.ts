@@ -13,7 +13,9 @@
  */
 
 import { signatureTemplates } from "@/data/signature";
+import { htmlEditorIds } from "@/data/html-editor-ids";
 import { haveliSchema } from "@/data/html-schemas/haveli";
+import { aasmaniSchema } from "@/data/html-schemas/aasmani";
 import type { HtmlTemplateSchema } from "@/data/html-schemas/haveli";
 import { buildCommonV1Schema } from "@/data/html-schemas/common-v1";
 import { templateDefaults } from "@/data/html-schemas/defaults";
@@ -39,14 +41,13 @@ export type HtmlTemplateEntry = {
 /** Haveli's schema was hand-verified; the rest are built from real defaults. */
 const schemaFor = (id: string): HtmlTemplateSchema | undefined => {
   if (id === "haveli") return haveliSchema;
+  if (id === "aasmani") return aasmaniSchema;
   const defaults = templateDefaults[id];
   return defaults ? buildCommonV1Schema(defaults) : undefined;
 };
 
 export const htmlTemplates: readonly HtmlTemplateEntry[] = signatureTemplates.flatMap(
   (template): HtmlTemplateEntry[] => {
-    // Mor Mahal is a live builder with its own UI, not a schema-driven page.
-    if (template.id === "mor-mahal") return [];
     const schema = schemaFor(template.id);
     if (!schema) return [];
     return [
@@ -69,6 +70,24 @@ for (const template of htmlTemplates) {
   const errors = validateHtmlTemplateSchema(template.schema);
   if (errors.length) {
     throw new Error(`Invalid HTML template schema for "${template.id}": ${errors.join("; ")}`);
+  }
+}
+
+// The lightweight link helper (src/data/html-editor-ids.ts) must list exactly
+// the templates registered here — a missing id would 404 the editor, an extra
+// one would 404 the route. Both directions are checked so neither list can
+// drift when a template is added or removed.
+{
+  const registered = new Set(htmlTemplates.map((template) => template.id));
+  const listed = new Set(htmlEditorIds);
+  const missing = [...registered].filter((id) => !listed.has(id));
+  const stale = [...listed].filter((id) => !registered.has(id));
+  if (missing.length || stale.length) {
+    throw new Error(
+      "html-editor-ids.ts is out of sync with html-templates.ts" +
+        (missing.length ? `; not listed: ${missing.join(", ")}` : "") +
+        (stale.length ? `; no editor entry: ${stale.join(", ")}` : ""),
+    );
   }
 }
 

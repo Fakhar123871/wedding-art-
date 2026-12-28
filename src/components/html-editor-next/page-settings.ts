@@ -21,8 +21,16 @@ export function pageKind(element: Element): PageKind {
   if (element.querySelector(".sch")) return "events";
   if (element.querySelector('[data-ia-field="dua"]')) return "dua";
   if (element.querySelector('[data-ia-field="message"]')) return "message";
-  if (element.querySelector(".bis")) return "hosts";
-  if (element.querySelector(".nm")) return "couple";
+  // Common-v1 templates don't use data-ia-field for dua/message; detect by structure.
+  const hasIt = !!element.querySelector(".it");
+  const hasNm = !!element.querySelector(".nm");
+  const hasBis = !!element.querySelector(".bis");
+  const kText = (element.querySelector(".k")?.textContent || "").trim().toLowerCase();
+  if (hasIt && kText === "dua") return "dua";
+  if (element.querySelector('[data-ia-field*="verse"]') || (element.querySelector(".ar") && hasIt)) return "verse";
+  if (hasIt && !hasNm && !hasBis && !element.querySelector(".sch") && !element.querySelector(".cal")) return "message";
+  if (hasBis) return "hosts";
+  if (hasNm) return "couple";
   return "other";
 }
 
@@ -66,6 +74,8 @@ export function sectionsForKind(schema: HtmlTemplateSchema, kind: PageKind): Htm
       return pick(["wishes.enabled"]);
     case "dua":
       return pick(["dua"]);
+    case "verse":
+      return pick(["verse.arabic"]);
     default:
       return [];
   }

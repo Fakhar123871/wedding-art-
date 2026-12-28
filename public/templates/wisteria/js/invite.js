@@ -45,11 +45,7 @@
   var arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var P = [];
   var page = function (inner, cls) { P.push('<section class="pg"><div class="card"><div class="arch">' + ART.arch + '</div><div class="ct ' + (cls || '') + '">' + inner + '</div></div>@NEXT@</section>'); };
-  var hero = function (inner) { P.push('<section class="pg hero"><div class="ct">' + inner + '</div>@NEXT@</section>'); };
 
-  hero((guest ? '<p class="greet">Dear ' + esc(guest) + '</p>' : '<p class="k">' + esc(occ) + ' invitation</p>') +
-    '<p class="nm gold write">' + esc(first) + '</p><p class="and">and</p><p class="nm gold write w2">' + esc(second) + '</p>' + sprig +
-    (mainEvent ? '<p class="k">' + esc(fdate(mainEvent.date)) + '</p>' : ''));
 
   if (C.message) page('<p class="k">With love</p>' + sprig + '<p class="it">' + esc(C.message) + '</p>' + sprig);
 

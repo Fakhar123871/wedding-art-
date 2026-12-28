@@ -30,7 +30,7 @@ export function ServicesGrid() {
           return (
             <Link
               key={category.name}
-              href={isEngagement ? "/engagement" : `/gallery?category=${category.name}`}
+              href={isEngagement ? "/engagement" : "/gallery"}
               className="group grid grid-cols-[104px_1fr] items-stretch overflow-hidden rounded-[1.15rem] border border-ink/10 bg-white/65 transition-all duration-500 hover:-translate-y-0.5 hover:border-gold/40 hover:bg-white hover:shadow-soft sm:grid-cols-[144px_1fr]"
             >
               <div className="relative aspect-[4/5] overflow-hidden bg-paper">

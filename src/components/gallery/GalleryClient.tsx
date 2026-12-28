@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -11,13 +10,11 @@ import {
   Grid2X2,
   List,
   Search,
-  SlidersHorizontal,
   Sparkles,
   X,
 } from "lucide-react";
 import { templates } from "@/data/templates";
 import { signatureTemplates } from "@/data/signature";
-import { categories } from "@/data/categories";
 import { TemplateCard } from "@/components/invitation/TemplateCard";
 import { buttonClasses } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -58,45 +55,34 @@ function GallerySkeleton() {
 
 export function GalleryClient() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const initialQuery = searchParams.get("q") ?? "";
-  const initialCategory = searchParams.get("category") ?? "All";
   const initialStyle = searchParams.get("style") ?? "All styles";
 
   const [query, setQuery] = useState(initialQuery);
-  const [category, setCategory] = useState(
-    categories.some((item) => item.name === initialCategory) ? initialCategory : "All",
-  );
   const [style, setStyle] = useState(styles.includes(initialStyle) ? initialStyle : "All styles");
   const [price, setPrice] = useState("all");
   const [sort, setSort] = useState("featured");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [visible, setVisible] = useState(9);
   const [loading, setLoading] = useState(true);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-
-  useEffect(() => {
-    if (initialCategory === "Engagement") router.replace("/engagement");
-  }, [initialCategory, router]);
 
   useEffect(() => {
     setLoading(true);
     const timer = window.setTimeout(() => setLoading(false), 320);
     return () => window.clearTimeout(timer);
-  }, [query, category, style, price, sort]);
+  }, [query, style, price, sort]);
 
   useEffect(() => {
     setVisible(9);
-  }, [query, category, style, price, sort]);
+  }, [query, style, price, sort]);
 
   useEffect(() => {
-    if (initialQuery || initialCategory !== "All" || initialStyle !== "All styles") {
+    if (initialQuery || initialStyle !== "All styles") {
       setQuery(initialQuery);
-      setCategory(categories.some((item) => item.name === initialCategory) ? initialCategory : "All");
       setStyle(styles.includes(initialStyle) ? initialStyle : "All styles");
     }
     // Only respond to a new incoming navigation.
-  }, [initialQuery, initialCategory, initialStyle]);
+  }, [initialQuery, initialStyle]);
 
   const filtered = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -107,7 +93,6 @@ export function GalleryClient() {
         template.style.toLowerCase().includes(search) ||
         template.category.toLowerCase().includes(search) ||
         template.description.toLowerCase().includes(search);
-      const matchesCategory = category === "All" || template.category === category;
       const matchesStyle = style === "All styles" || template.style === style;
       const matchesPrice =
         price === "all" ||
@@ -115,7 +100,7 @@ export function GalleryClient() {
         (price === "30to45" && template.price >= 30 && template.price <= 45) ||
         (price === "45to60" && template.price > 45 && template.price <= 60) ||
         (price === "over60" && template.price > 60);
-      return matchesQuery && matchesCategory && matchesStyle && matchesPrice;
+      return matchesQuery && matchesStyle && matchesPrice;
     });
 
     list = [...list];
@@ -136,11 +121,10 @@ export function GalleryClient() {
         list.sort((a, b) => Number(b.featured) - Number(a.featured) || b.sales - a.sales);
     }
     return list;
-  }, [query, category, style, price, sort]);
+  }, [query, style, price, sort]);
 
   const shown = filtered.slice(0, visible);
   const activeFilters = [
-    category !== "All" ? { key: "category", label: category, clear: () => setCategory("All") } : null,
     style !== "All styles" ? { key: "style", label: style, clear: () => setStyle("All styles") } : null,
     price !== "all"
       ? {
@@ -154,7 +138,6 @@ export function GalleryClient() {
 
   const clearAll = () => {
     setQuery("");
-    setCategory("All");
     setStyle("All styles");
     setPrice("all");
     setSort("featured");
@@ -224,73 +207,6 @@ export function GalleryClient() {
                   <X className="h-4 w-4" />
                 </button>
               )}
-            </div>
-            <button
-              onClick={() => setFiltersOpen((open) => !open)}
-              className={cn(
-                "flex h-12 items-center justify-center gap-2 border px-5 text-[0.62rem] uppercase tracking-[0.16em] transition lg:hidden",
-                filtersOpen ? "border-ink bg-ink text-ivory" : "border-ink/15 text-stone",
-              )}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" /> Filters
-            </button>
-          </div>
-
-          <div className={cn("mt-5", !filtersOpen && "hidden lg:block")}>
-            <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <button
-                onClick={() => setCategory("All")}
-                className={cn(
-                  "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border pl-1.5 pr-3.5 text-[0.56rem] uppercase tracking-[0.12em] transition-all duration-300",
-                  category === "All"
-                    ? "border-ink bg-ink text-ivory shadow-[0_10px_24px_-14px_rgba(22,42,33,0.85)]"
-                    : "border-ink/15 bg-white/60 text-stone shadow-[0_6px_18px_-14px_rgba(22,42,33,0.5)] hover:border-gold/60 hover:text-ink",
-                )}
-              >
-                <span
-                  className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border",
-                    category === "All" ? "border-white/30 bg-white/10 text-gold-light" : "border-gold/40 bg-gold/10 text-gold-deep",
-                  )}
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                </span>
-                All events
-              </button>
-              {categories.map((item) => (
-                <button
-                  key={item.name}
-                  onClick={() => {
-                    if (item.name === "Engagement") {
-                      router.push("/engagement");
-                      return;
-                    }
-                    setCategory(item.name);
-                  }}
-                  className={cn(
-                    "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border pl-1.5 pr-3.5 text-[0.56rem] uppercase tracking-[0.12em] transition-all duration-300",
-                    category === item.name
-                      ? "border-ink bg-ink text-ivory shadow-[0_10px_24px_-14px_rgba(22,42,33,0.85)]"
-                      : "border-ink/15 bg-white/60 text-stone shadow-[0_6px_18px_-14px_rgba(22,42,33,0.5)] hover:border-gold/60 hover:text-ink",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "relative h-7 w-7 shrink-0 overflow-hidden rounded-full border",
-                      category === item.name ? "border-white/40" : "border-ink/10",
-                    )}
-                  >
-                    <Image
-                      src={item.image ?? "/art/arch-frame.svg"}
-                      alt=""
-                      fill
-                      sizes="28px"
-                      className="object-cover"
-                    />
-                  </span>
-                  {item.name}
-                </button>
-              ))}
             </div>
           </div>
         </div>
@@ -433,7 +349,7 @@ export function GalleryClient() {
               </button>
             </motion.div>
           ) : (
-            <motion.div key={`${view}-${category}-${style}-${price}-${sort}-${query}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
+            <motion.div key={`${view}-${style}-${price}-${sort}-${query}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
               {view === "grid" ? (
                 <div className="grid grid-cols-1 gap-x-4 gap-y-10 pt-8 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
                   {shown.map((template, index) => (
